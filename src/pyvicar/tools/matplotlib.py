@@ -5,35 +5,35 @@ from pyvicar.tools.miscellaneous import args
 
 def font_sizes_l():
     return {
-        "font.size": 14,  # default text size
+        "font.size": 16,  # default text size
         "axes.titlesize": 18,  # title
         "axes.labelsize": 16,  # axis labels
         "xtick.labelsize": 14,  # x ticks
         "ytick.labelsize": 14,  # y ticks
-        "legend.fontsize": 14,  # legend
+        "legend.fontsize": 16,  # legend
     }
 
 
 def font_sizes_xl():
     return {
-        "font.size": 18,  # default text size
+        "font.size": 20,  # default text size
         "axes.titlesize": 22,  # title
         "axes.labelsize": 20,  # axis labels
         "xtick.labelsize": 18,  # x ticks
         "ytick.labelsize": 18,  # y ticks
-        "legend.fontsize": 18,  # legend
+        "legend.fontsize": 20,  # legend
     }
 
 
 # font size suitable for n subfigures in a row
 def font_sizes_nplots(n):
     return {
-        "font.size": 7 * n,
+        "font.size": 8 * n,
         "axes.titlesize": 9 * n,
         "axes.labelsize": 8 * n,
         "xtick.labelsize": 7 * n,
         "ytick.labelsize": 7 * n,
-        "legend.fontsize": 7 * n,
+        "legend.fontsize": 8 * n,
     }
 
 
