@@ -25,6 +25,18 @@ def font_sizes_xl():
     }
 
 
+# font size suitable for n subfigures in a row
+def font_sizes_nplots(n):
+    return {
+        "font.size": 7 * n,
+        "axes.titlesize": 9 * n,
+        "axes.labelsize": 8 * n,
+        "xtick.labelsize": 7 * n,
+        "ytick.labelsize": 7 * n,
+        "legend.fontsize": 7 * n,
+    }
+
+
 def font_math(usetex=False):
     if usetex:
         return {"text.usetex": True}
@@ -41,15 +53,14 @@ def font_math(usetex=False):
         }
 
 
-
 def set_default(kwargs={}):
     kwargs = args.add_default(
         kwargs,
         {
             "figure.dpi": 100,
             "savefig.dpi": 300,
-        } | 
-        font_sizes_l(),
+        }
+        | font_sizes_l(),
     )
 
     for k, v in kwargs.items():
