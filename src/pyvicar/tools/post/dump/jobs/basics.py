@@ -440,6 +440,8 @@ class Read(PostJob):
             t = st.g[self.name(), "frames", i, "t"]
             d["t"] = t
 
+        d["frame"] = d.copy()
+
         st.f.set_outputs(self.name(), d)
 
         if self.tclamp:
@@ -810,6 +812,130 @@ class Snapshot(PostJob):
             st.g[self.name(), "triggered_frames"].append(dg)
 
         st.f.set_outputs(self.name(), d)
+
+    def frame_end(self, st: FullStatus):
+        st.f.clear_outputs(self.name())
+
+
+class TimeProbe(PostJob):
+    def __init__(self, header, *probes, **kwargs):
+        self.header = header
+        self.probes = [
+            args.add_default(
+                probe,
+                {
+                    "t": None,
+                    "tstep": None,
+                    "iframe": None,
+                    "label": None,
+                },
+                inplace=False,
+            )
+            for probe in probes
+        ]
+        self.kwargs = args.add_default(
+            kwargs,
+            {},
+            inplace=True,
+            throw_unused=True,
+        )
+
+    def name(self) -> str:
+        return f"time_probe({self.header})"
+
+    def global_begin(self, st: FullStatus):
+        for probe in self.probes:
+            count = sum(probe[k] is not None for k in ["t", "tstep", "iframe"])
+            if count != 1:
+                raise ValueError(
+                    f"Must specify one among t=, tstep=, iframe= to locate a probe"
+                )
+
+            # find the nearest available tstep if locating using time
+            def frames_minimize(k, v):
+                vs = np.array([frame_read[k] for frame_read in st.g.read["frames"]])
+                i = np.argmin(np.abs(vs - v))
+                return st.g["read", "frames", i]
+
+            if probe["tstep"] is not None:
+                frame = frames_minimize("tstep", probe["tstep"])
+                probe["iframe"] = frame["iframe"]
+
+            if probe["t"] is not None:
+                try:
+                    frame = frames_minimize("t", probe["t"])
+                    probe["iframe"] = frame["iframe"]
+                except Exception as e:
+                    raise ValueError(
+                        f"Locating frame using t= requires job Read to pass a time= argument to retrieve the simulation time at frames {e}"
+                    )
+
+            probe["triggered"] = False
+
+        st.g.set_outputs(self.name(), {"probes": self.probes})
+
+    def global_end(self, st: FullStatus):
+        log.log_host()
+        log.log_host(f"Post: time_probe({self.header}) statistics")
+        probes = st.g[self.name(), "probes"]
+        if mpi.is_mpi_env():
+            triggered = np.array([probe["triggered"] for probe in probes], dtype=bool)
+            tmp = np.empty_like(triggered)
+            mpi.comm().Allreduce(triggered, tmp, op=mpi.MPI().LOR)
+            for probe, triggered1 in zip(probes, tmp):
+                probe["triggered"] = triggered1
+
+        table = Table.create()
+        table.add(["", "", "", "frame", "", "probe", ""])
+        table.add(["", "label", "iframe", "tstep", "t", "tstep", "t"])
+        frames = st.g["read", "frames"]
+        for probe in probes:
+            row = []
+
+            if probe["triggered"]:
+                row += ["+"]
+            else:
+                row += ["-"]
+
+            if probe["label"] is not None:
+                row += [f"{probe['label']}"]
+            else:
+                row += [""]
+
+            frame = frames[probe["iframe"]]
+            row += [f"{frame['iframe']}", f"{frame['tstep']}"]
+            if "t" in frame:
+                row += [f"{frame['t']}"]
+            else:
+                row += [""]
+
+            if probe["tstep"] is not None:
+                row += [f"{probe['tstep']}"]
+            else:
+                row += [""]
+
+            if probe["t"] is not None:
+                row += [f"{probe['t']}"]
+            else:
+                row += [""]
+
+            table.add(row)
+        table.format().log_host()
+
+    def frame_begin(self, st: FullStatus):
+        iframe = st.f.loop["iframe"]
+        for probe in self.probes:
+            if probe["iframe"] != iframe:
+                continue
+            st.f.set_outputs(self.name(), {"probe": probe})
+            return
+
+        st.f.set_outputs(self.name(), {"probe": None})
+
+    def frame_proc(self, st: FullStatus):
+        probe = st.f[self.name(), "probe"]
+        if probe:
+            probe["triggered"] = True
 
     def frame_end(self, st: FullStatus):
         st.f.clear_outputs(self.name())

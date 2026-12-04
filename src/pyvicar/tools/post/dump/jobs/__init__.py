@@ -13,6 +13,7 @@ from .basics import (
     SaveCaseAnim,
     Matplotlib,
     Snapshot,
+    TimeProbe,
 )
 
 from .computations import (
