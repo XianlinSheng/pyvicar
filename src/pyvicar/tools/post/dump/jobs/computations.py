@@ -1,4 +1,3 @@
-import pyvicar.tools.log as log
 from pyvicar.tools.miscellaneous import args
 from .basics import ObjPath, FullStatus, PostJob, bcast_if_multiblock, shcopy_mesh
 import numpy as np
