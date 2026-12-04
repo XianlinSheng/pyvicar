@@ -14,6 +14,8 @@ import shutil
 import numpy as np
 import pyvista as pv
 
+# PYVISTA REQUIRED
+
 
 class Plot(PostJob):
     def __init__(self, case, *configs, **kwargs):
@@ -224,107 +226,53 @@ class Matplotlib(PostJob):
 
 
 class Snapshot(PostJob):
-    def __init__(self, case, anim, *frames, **kwargs):
+    def __init__(self, case, anim, probe, **kwargs):
         self.case = case
         self.anim = anim
-        self.frames = [
-            args.add_default(
-                frame,
-                {
-                    "suffix": None,
-                    "tstep": None,
-                    "t": None,  # snapshot time
-                },
-                inplace=False,
-            )
-            for frame in frames
-        ]
+        self.probe = probe
         self.kwargs = args.add_default(
             kwargs,
-            {},
+            {
+                "suffix_f": lambda probedict: f"_{probedict['label']}",
+            },
             inplace=True,
             throw_unused=True,
         )
 
     def name(self) -> str:
-        return f"snapshot({self.anim})"
+        return f"snapshot({self.anim}@{self.probe})"
 
     def global_begin(self, st: FullStatus):
         self.case.post.enable()
         self.case.post.animations.read()
         self.case.post.reports.enable()
         a = self.case.post.animations.get_or_create(self.anim)
-        for frame in self.frames:
-            if frame["suffix"] is None:
-                raise ValueError(f"Must specify a name suffix= for a frame snapshot")
-
-            if frame["tstep"] is None and frame["t"] is None:
-                raise ValueError(f"Must specify either tstep= or t= to locate a frame")
-
-            if frame["t"] is not None:
-                if frame["tstep"] is not None:
-                    raise ValueError(
-                        f"Must specify only one among tstep= and t=, got tstep={frame["tstep"]} and t={frame["t"]}"
-                    )
-
-                # find the nearest available tstep if locating using time
-                try:
-                    ts = np.array(
-                        [frame_read["t"] for frame_read in st.g.read["frames"]]
-                    )
-                except Exception as e:
-                    raise ValueError(
-                        f"Locating frame using t= requires job Read to pass a time= argument to retrieve the simulation time at frames"
-                    )
-                i = np.argmin(np.abs(ts - frame["t"]))
-                frame["tstep"] = st.g["read", "frames", i, "tstep"]
-
-        st.g.set_outputs(self.name(), {"anim": a, "triggered_frames": []})
+        if self.probe not in st.g.jobs():
+            raise RuntimeError(
+                f"The specified probe_job={self.probe} does not exist "
+                f"when this job is called, has {st.g.jobs()}"
+            )
+        st.g.set_outputs(self.name(), {"anim": a})
 
     def global_end(self, st: FullStatus):
-        log.log_host()
-        log.log_host(f"Post: snapshot({self.anim}) statistics")
-        frames = st.g[self.name(), "triggered_frames"]
-        if mpi.is_mpi_env():
-            frames = mpi.comm().allgather(frames)
-            frames = [item for rank_data in frames for item in rank_data]
-        frames.sort(key=lambda d: d["iframe"])
-
-        table = Table.create()
-        table.add(["iframe", "suffix", "tstep", "t", "tsnap"])
-        for frame in frames:
-            row = [f"{frame['iframe']}", f"{frame['suffix']}", f"{frame['tstep']}"]
-            if frame["t"] is not None:
-                row += [f"{frame['t']}", f"{frame['tsnap']}"]
-            else:
-                row += ["", ""]
-            table.add(row)
-        table.format().log_host()
+        pass
 
     def frame_begin(self, st: FullStatus):
         pass
 
     def frame_proc(self, st: FullStatus):
+        probe = st.f[self.probe, "probe"]
+        if not probe:
+            return
+
         a = st.g[self.name(), "anim"]
         iframe = st.f.loop["iframe"]
-        tstep = st.f.read["tstep"]
-        d = {"triggered": False}
-        for frame_snap in self.frames:
-            # find and copy the tstep frame
-            if frame_snap["tstep"] != tstep:
-                continue
-            # use direct path to avoid .read mpi sync issues
-            path = a.frames.path / f"{self.anim}.{iframe}.png"
-            out_name = f"{self.anim}{frame_snap["suffix"]}.png"
-            out_path = self.case.post.reports.path / out_name
-            shutil.copy(path, out_path)
-            d["triggered"] = True
-            dg = {"suffix": frame_snap["suffix"], "iframe": iframe, "tstep": tstep}
-            if frame_snap["t"] is not None:
-                dg.update({"tsnap": frame_snap["t"], "t": st.f.read["t"]})
-            st.g[self.name(), "triggered_frames"].append(dg)
-
-        st.f.set_outputs(self.name(), d)
+        suffix = self.kwargs["suffix_f"](probe)
+        # use direct path to avoid .read mpi sync issues
+        path = a.frames.path / f"{self.anim}.{iframe}.png"
+        out_name = f"{self.anim}{suffix}.png"
+        out_path = self.case.post.reports.path / out_name
+        shutil.copy(path, out_path)
 
     def frame_end(self, st: FullStatus):
-        st.f.clear_outputs(self.name())
+        pass
