@@ -249,7 +249,7 @@ class Snapshot(PostJob):
         a = self.case.post.animations.get_or_create(self.anim)
         if self.probe not in st.g.jobs():
             raise RuntimeError(
-                f"The specified probe_job={self.probe} does not exist "
+                f"The specified probe job {self.probe} does not exist "
                 f"when this job is called, has {st.g.jobs()}"
             )
         st.g.set_outputs(self.name(), {"anim": a})
