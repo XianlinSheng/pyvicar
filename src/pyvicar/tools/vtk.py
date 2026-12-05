@@ -10,6 +10,10 @@ from pyvicar.tools.log import log
 
 
 def combine_vtr(vtm, ijs):
+    if len(ijs) != len(vtm):
+        raise ValueError(
+            f"VTM has {len(vtm)} blocks, but passed ij list has only {len(ijs)}: {ijs}"
+        )
     # reconstruct full grid first
     xs = {}
     ys = {}
