@@ -129,6 +129,7 @@ class SaveCaseAnim(PostJob):
         self.kwargs = args.add_default(
             kwargs,
             {
+                "create_video": True,
                 "keep_frames": True,
                 "resolution": "4k",
             },
@@ -152,7 +153,8 @@ class SaveCaseAnim(PostJob):
         mpi.set_sync()
         a.read()
         mpi.barrier()
-        a.frames.to_video(outformat="mp4")
+        if self.kwargs["create_video"]:
+            a.frames.to_video(outformat="mp4")
         if not self.kwargs["keep_frames"]:
             del a.frames
         mpi.barrier()
@@ -181,6 +183,7 @@ class Matplotlib(PostJob):
         self.kwargs = args.add_default(
             kwargs,
             {
+                "create_video": True,
                 "keep_frames": True,
                 "dpi": 300,
             },
@@ -204,7 +207,8 @@ class Matplotlib(PostJob):
         mpi.set_sync()
         a.read()
         mpi.barrier()
-        a.frames.to_video(outformat="mp4")
+        if self.kwargs["create_video"]:
+            a.frames.to_video(outformat="mp4")
         if not self.kwargs["keep_frames"]:
             del a.frames
         mpi.barrier()

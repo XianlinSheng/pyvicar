@@ -46,20 +46,28 @@ def compact_post(job_read, *jobs):
         for job in jobs:
             try_run(job, "frame_begin", st)
             if st.f.loop["skip"]:
-                continue
+                break
+
+        if st.f.loop["skip"]:
+            try_run(job_loop, "frame_end", st)
+            continue
 
         for ijob, job in enumerate(jobs):
-            t0 = mpi.MPI().Wtime()
+            t0 = mpi.wtime()
             try_run(job, "frame_proc", st)
-            dt = mpi.MPI().Wtime() - t0
+            dt = mpi.wtime() - t0
             st.g.loop["jobs_frameproc_time"][ijob] += dt
             if st.f.loop["skip"]:
-                continue
+                break
+
+        if st.f.loop["skip"]:
+            try_run(job_loop, "frame_end", st)
+            continue
 
         for job in jobs:
             try_run(job, "frame_end", st)
             if st.f.loop["skip"]:
-                continue
+                break
 
     for job in jobs:
         try_run(job, "global_end", st)

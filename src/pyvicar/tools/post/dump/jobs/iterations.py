@@ -79,6 +79,7 @@ class Read(PostJob):
                 "time": None,
                 "tmin": None,
                 "tmax": None,
+                "at_probes": [],
             },
             inplace=True,
             throw_unused=True,
@@ -98,9 +99,23 @@ class Read(PostJob):
         else:
             self.tclamp = False
 
+        if isinstance(self.kwargs["at_probes"], str):
+            self.kwargs["at_probes"] = [self.kwargs["only_probes"]]
+
+        if not isinstance(self.kwargs["at_probes"], list):
+            raise TypeError(
+                f"Expected a single or a list of probe job names in only_probes= argument, "
+                f"got {self.kwargs['at_probes']}"
+            )
+
+        if self.kwargs["at_probes"]:
+            self.atprobes = True
+        else:
+            self.atprobes = False
+
         if self.tclamp and self.kwargs["time"] is None:
             raise ValueError(
-                f"Expected a nparray time=... argument as the simulation time at tstep"
+                f"Expected a nparray time= argument as the simulation time at tstep"
             )
 
         nframes = [len(src) for src in [self.fields, self.markers] if src is not None]
@@ -162,13 +177,24 @@ class Read(PostJob):
 
         st.f.set_outputs(self.name(), d)
 
+    def frame_proc(self, st: FullStatus):
         if self.tclamp:
             tmin = self.kwargs["tmin"]
             tmax = self.kwargs["tmax"]
+            t = st.f[self.name(), "frame", "t"]
             if (tmin is not None and t < tmin) or (tmax is not None and t > tmax):
-                st.f.loop.skip = True
+                st.f["loop", "skip"] = True
+                return
 
-    def frame_proc(self, st: FullStatus):
+        if self.atprobes:
+            skip = True
+            for probe_job in self.kwargs["at_probes"]:
+                if st.f[probe_job, "probe"]:
+                    skip = False
+            if skip:
+                st.f["loop", "skip"] = True
+                return
+
         out = st.f.read
         if self.fields is not None and self.kwargs["read_fields_data"]:
             out["mesh"] = out["fields"].to_pyvista()
