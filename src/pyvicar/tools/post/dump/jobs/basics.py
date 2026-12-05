@@ -74,6 +74,9 @@ class ObjPath:
     def to_str(self):
         return "/".join(str(key) for key in self.tup)
 
+    def __str__(self):
+        return self.to_str()
+
 
 # this manages the outputs of jobs
 class Status:
