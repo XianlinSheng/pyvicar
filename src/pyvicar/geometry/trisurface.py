@@ -117,7 +117,8 @@ class TriSurface:
 
     @classmethod
     def from_file(cls, path, startIdx=1):
-        mesh = trimesh.load(path).merge_vertices()
+        mesh = trimesh.load(path)
+        mesh.merge_vertices()
         return TriSurface(
             Dataset2D(mesh.vertices, startIdx=startIdx),
             Dataset2D(mesh.faces + startIdx, startIdx=startIdx),
