@@ -172,7 +172,7 @@ class Report(Group, Dict, Readable):
     def name(self):
         return self._name
 
-    # [v1.1.0] will be renamed to plot_by_matplotlib
+    # [v1.1.0] will be renamed to png_by_matplotlib
     def table_visual_by_matplotlib(self, fig, *args, **kwargs):
         path = self._path / f"{self._name}.png"
         fig.savefig(path, *args, **kwargs)
@@ -197,9 +197,9 @@ class Report(Group, Dict, Readable):
         with open(path, "w") as f:
             json.dump(d, f, indent=indent, **kwargs)
 
-    def csv_by_dataframe(self, df, **kwargs):
+    def csv_by_dataframe(self, df, index=False, **kwargs):
         path = self._path / f"{self._name}.csv"
-        pd.DataFrame(df).to_csv(path, **kwargs)
+        pd.DataFrame(df).to_csv(path, index=index, **kwargs)
 
 
 class Rows(List, Readable, Optional):
