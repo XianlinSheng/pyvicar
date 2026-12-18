@@ -81,7 +81,11 @@ class PlaceableCanvas(Placeable):
 
     crop = (left, right, top, bottom) in child fractions. scale = (width, height)
     in parent fractions before counterclockwise rotation in degrees. One None
-    preserves aspect ratio, two mean fill both dimensions. anchor on the rotated
+    preserves the cropped aspect ratio. Omitted scale, None and (None, None)
+    all mean (None, 1), filling the height. Use (1, None) to fill the width
+    or (1, 1) to stretch. The canvas clips overflow. Negative width or
+    height mirrors that axis after cropping and before rotation. For example,
+    (-1, None) mirrors at full parent width. anchor on the rotated
     bounding box meets position on the canvas. Both default to the center.
     """
 
@@ -100,8 +104,8 @@ class PlaceableCanvas(Placeable):
             raise ValueError(f"Invalid crop {crop}")
         w, h = _default(scale, (None, None))
         if w is None and h is None:
-            w = h = 1
-        if any(v is not None and (not np.isfinite(v) or v <= 0) for v in (w, h)):
+            h = 1
+        if any(v is not None and (not np.isfinite(v) or v == 0) for v in (w, h)):
             raise ValueError(f"Invalid scale {scale}")
         self.layers.append((make_placeable(placeable), (left, right, top, bottom),
                             (w, h), _default(rotate, 0), _default(anchor, (0.5, 0.5)),
@@ -115,6 +119,12 @@ class PlaceableCanvas(Placeable):
         for child, crop, scale, angle, anchor, position in self.layers:
             left, right, top, bottom = crop
             w, h = scale
+            flip_x = w is not None and w < 0
+            flip_y = h is not None and h < 0
+            if flip_x:
+                w = -w
+            if flip_y:
+                h = -h
             if h is not None:
                 target = h * height / (bottom - top)
             else:
@@ -128,6 +138,10 @@ class PlaceableCanvas(Placeable):
             tw = w * width if w else h * height * im.width / im.height
             th = h * height if h else w * width * im.height / im.width
             im = im.resize((max(1, round(tw)), max(1, round(th))), Image.Resampling.LANCZOS)
+            if flip_x:
+                im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if flip_y:
+                im = im.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
             if angle:
                 im = im.rotate(angle, expand=True, resample=Image.Resampling.BICUBIC)
             x = round(position[0] * width - anchor[0] * im.width)
