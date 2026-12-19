@@ -41,6 +41,8 @@ def compact_post(job_read, *jobs):
     # from this point, all jobs can be treated in the same way
     jobs = [job_loop, job_read, *jobs]
     st.g.loop["jobs_frameproc_time"] = np.zeros(len(jobs))
+    st.g.loop["jobs_frameproc_dmib"] = np.zeros(len(jobs))
+    rss = np.empty(len(jobs) + 1)
 
     while st.g.loop["continue"]:
         for job in jobs:
@@ -52,10 +54,12 @@ def compact_post(job_read, *jobs):
             try_run(job_loop, "frame_end", st)
             continue
 
+        rss[0] = mpi.rss_mib()
         for ijob, job in enumerate(jobs):
             t0 = mpi.wtime()
             try_run(job, "frame_proc", st)
             dt = mpi.wtime() - t0
+            rss[ijob + 1] = mpi.rss_mib()
             st.g.loop["jobs_frameproc_time"][ijob] += dt
             if st.f.loop["skip"]:
                 break
@@ -63,6 +67,11 @@ def compact_post(job_read, *jobs):
         if st.f.loop["skip"]:
             try_run(job_loop, "frame_end", st)
             continue
+
+        # Only complete passes have a sample at every job boundary.
+        st.g.loop["frameproc_count"] += 1
+        st.g.loop["frameproc_init_mib"] += rss[0]
+        st.g.loop["jobs_frameproc_dmib"] += np.diff(rss)
 
         for job in jobs:
             try_run(job, "frame_end", st)
@@ -82,5 +91,17 @@ def compact_post(job_read, *jobs):
         table.add([f"{ijob}", job.name(), f"{time:.2f}", f"{time/tot_time*100:6.2f}%"])
     table.add(["", "Total", f"{tot_time:.2f}"])
     table.format().log_host()
+
+    current = st.g.loop["frameproc_init_mib"]
+    if st.g.loop["frameproc_count"] and np.isfinite(current):
+        log.log_host()
+        log.log_host("Post: frame process avg memory")
+        table = Table.create()
+        table.add(["No.", "Job Name", "Avg Frame Proc (+MiB)", "Current (MiB)"])
+        table.add(["", "", "", f"{current:.2f}"])
+        for ijob, (job, delta) in enumerate(zip(jobs, st.g.loop["jobs_frameproc_dmib"])):
+            current += delta
+            table.add([str(ijob), job.name(), f"{delta:+.2f}", f"{current:.2f}"])
+        table.format().log_host()
 
     return st

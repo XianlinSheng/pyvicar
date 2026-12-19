@@ -32,18 +32,28 @@ class Loop(PostJob):
                 "continue": nframes_local > 0,
                 "progress": 0,
                 "jobs_frameproc_time": [],
+                "jobs_frameproc_dmib": [],
+                "frameproc_init_mib": 0.0,
+                "frameproc_count": 0,
             },
         )
         mpi.set_async()
 
     def global_end(self, st: FullStatus):
-        times = st.g.loop["jobs_frameproc_time"]
+        loop = st.g.loop
+        times = loop["jobs_frameproc_time"]
+        deltas = loop["jobs_frameproc_dmib"]
         if mpi.is_mpi_env():
             comm = mpi.comm()
             MPI = mpi.MPI()
             comm.Allreduce(MPI.IN_PLACE, times, op=MPI.SUM)
-        if st.g.loop["nframes"] > 0:
-            times /= st.g.loop["nframes"]
+            comm.Allreduce(MPI.IN_PLACE, deltas, op=MPI.SUM)
+            for key in ("frameproc_init_mib", "frameproc_count"):
+                loop[key] = comm.allreduce(loop[key], op=MPI.SUM)
+        times /= loop["nframes"]
+        if loop["frameproc_count"]:
+            deltas /= loop["frameproc_count"]
+            loop["frameproc_init_mib"] /= loop["frameproc_count"]
 
     def frame_begin(self, st: FullStatus):
         iframes = st.g.loop["iframes_local"]

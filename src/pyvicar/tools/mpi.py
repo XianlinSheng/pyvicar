@@ -65,6 +65,16 @@ def wtime():
         return time.time()
 
 
+def rss_mib():
+    """Current process resident memory in MiB, or NaN without Linux procfs."""
+    try:
+        with open("/proc/self/statm") as status:
+            pages = int(status.read().split()[1])
+        return pages * os.sysconf("SC_PAGE_SIZE") / 1024**2
+    except OSError:
+        return float("nan")
+
+
 _start_time = wtime()
 
 
