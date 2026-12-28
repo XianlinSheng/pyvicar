@@ -61,12 +61,12 @@ mpirun -np 48 .../ViCar3D/versions/ver/bin/ViCar3D
 where etc/modulefiles/vicar3d/ver is the module file mentioned above, which should be configured 
 either manually when installing the shipped binary distribution 
 or thru provided CMake arguments when compiling from source code.
-The etc/modulefiles/vicar3d/ver config and these env management blocks in the job file
-are optional currently thru all v1.0.x for backward compatibility,
-so one can ignore these options when configuring job object in pyvicar (default off)
-and manage runtime env manually outside the script like in v1.0.0,
-but will become mandatory and the default style of management starting from v1.1.0.
-Detailed usages and options can be found in the examples.
+Each installation must include exactly one version-named module file in
+`etc/modulefiles/vicar3d/`. Generated jobs deactivate Conda by default.
+Set `c.job.condaDeactivate = False` to skip that step. Every job then runs
+`module purge`, `module use` and `module load` in that order before launching MPI.
+Slurm writes standard output and errors to `log.out` and `log.err` by default.
+Running `c.bash()` locally leaves both streams attached to the terminal.
 
 After ViCar3D is correctly installed on a platform, pyvicar requires the following python package.
 
@@ -259,7 +259,7 @@ c.set_re(re, U=U, L=d)
 
 c.write()
 </pre>
-The distribution path is the root folder that sees root/bin, root/lib.
+The distribution root contains `bin`, `lib`, and `etc/modulefiles/vicar3d`.
 Sanity and version check will be done during importing,
 and it will throw exceptions if the installation
 is not complete, the support is corrupted, 
@@ -275,10 +275,7 @@ it cannot be run using:
 <pre>
 from pyvicar.case import Case
 c = Case("case_folder_path")
-# these wont work saying there is no attribute runpath
-# c.mpirun()
-# c.job.enable()
-# c.sbatch() does not need runpath but it needs job to be generated
+# Import a solver-backed Case before writing a job or calling c.mpirun().
 </pre>
 
 Further examples are located in the examples folder 

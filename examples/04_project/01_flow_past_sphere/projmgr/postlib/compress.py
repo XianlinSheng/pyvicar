@@ -1,6 +1,6 @@
 import pyvicar
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 mpi_async = False
 

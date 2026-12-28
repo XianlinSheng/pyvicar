@@ -5,7 +5,7 @@ import numpy as np
 # 8. stl memb
 # this script generate the case file for a flow past stl plane membrane at Re=200
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -43,17 +43,8 @@ c.set_tstep(U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=Fals
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

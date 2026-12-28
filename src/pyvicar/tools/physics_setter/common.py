@@ -245,10 +245,7 @@ def set_partition(c, nproc_node=48, ncell_proc=100e3, nnode_max=16, throw_exceed
 
     set_partition_total(c, nproc)
 
-    if c.job:
-        c.job.autofill()
-    else:
-        c.job.enable()
+    c.job.enable()
     c.job.ntasksPerNode = nproc_node
     c.job.nodes = nnode
 

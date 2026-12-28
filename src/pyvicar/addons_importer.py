@@ -3,7 +3,6 @@ import importlib
 from pathlib import Path
 from dataclasses import dataclass
 from packaging.version import Version
-import pyvicar.tools.log as log
 
 
 def api_version():
@@ -57,12 +56,6 @@ def import_addons(install_prefix):
     if not root.is_dir():
         raise RuntimeError(f"Specified import path {root} does not exist")
 
-    # # [v1.1.0 reserved] currently optional, will be mandatory starting at v1.1.0
-    # if not etc.is_dir():
-    #     raise RuntimeError(
-    #         f"Target path is not a correctly installed ViCar3D distribution: {install_prefix}, expecting a etc/ folder"
-    #     )
-
     if not exe.is_file():
         raise RuntimeError(
             f"Target path is not a correctly installed ViCar3D distribution: {install_prefix}, expecting a bin/ViCar3D executable"
@@ -73,26 +66,17 @@ def import_addons(install_prefix):
             f"Target path is not a correctly installed ViCar3D distribution: {install_prefix}, expecting a lib/pyvicar_addons/src/ pyvicar support impl folder"
         )
 
-    # [v1.1.0 reserved] currently optional, will be mandatory starting at v1.1.0
     if not modulefiles_vicar3d.is_dir():
-        log.log(
-            f"Note: Starting from pyvicar-v1.1.0 every ViCar3D install needs an etc/modulefiles/vicar3d/version config file to load and set required env modules and variables"
+        raise RuntimeError(f"Missing ViCar3D module directory: {modulefiles_vicar3d}")
+
+    module_files = list(modulefiles_vicar3d.iterdir())
+    if len(module_files) != 1 or not module_files[0].is_file():
+        raise RuntimeError(
+            f"Expected exactly one version-named module file in {modulefiles_vicar3d}"
         )
-        # raise RuntimeError(
-        #     f"Target path is not a correctly installed ViCar3D distribution: {install_prefix}, expecting a etc/modulefiles/vicar3d env modules folder"
-        # )
-
-    modulefiles_branch = [p for p in modulefiles_vicar3d.iterdir()]
-
-    # this outter if branch can be removed from v1.1.0
-    if modulefiles_vicar3d.is_dir():
-        if len(modulefiles_branch) != 1:
-            raise RuntimeError(
-                f"Target path is not a correctly installed ViCar3D distribution: {install_prefix}, etc/modulefiles/vicar3d should contain exactly one env config file named by the ViCar3D version"
-            )
-        version = modulefiles_branch[0].stem
-    else:
-        version = "none"
+    version = module_files[0].name.removesuffix(".lua")
+    if not version or version.startswith("."):
+        raise RuntimeError(f"Invalid ViCar3D module name: {module_files[0].name}")
 
     sys.path.insert(0, str(pva_src))
     try:

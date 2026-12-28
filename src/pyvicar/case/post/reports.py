@@ -172,8 +172,7 @@ class Report(Group, Dict, Readable):
     def name(self):
         return self._name
 
-    # [v1.1.0] will be renamed to png_by_matplotlib
-    def table_visual_by_matplotlib(self, fig, *args, **kwargs):
+    def plot_by_matplotlib(self, fig, *args, **kwargs):
         path = self._path / f"{self._name}.png"
         fig.savefig(path, *args, **kwargs)
         plt.close(fig)
@@ -181,15 +180,6 @@ class Report(Group, Dict, Readable):
     def plot_by_pyvista(self, plotter, *args, **kwargs):
         path = self._path / f"{self._name}.png"
         plotter.screenshot(path, *args, **kwargs)
-
-    # [v1.1.0] will be removed, deprecated, use json_by_dict instead
-    def table_by_dict(self, row, **kwargs):
-        path = self._path / f"{self._name}.csv"
-
-        # convert to csv compatible (split vector)
-        row = _dict_to_csv_row(row, **kwargs)
-
-        pd.DataFrame([row]).to_csv(path, index=False)
 
     def json_by_dict(self, d, indent=4, **kwargs):
         path = self._path / f"{self._name}.json"

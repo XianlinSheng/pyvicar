@@ -2,7 +2,7 @@ import pyvicar
 from pyvicar.tools.collections import struct
 from pyvicar.grid import GridModel
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 
 def make_params(

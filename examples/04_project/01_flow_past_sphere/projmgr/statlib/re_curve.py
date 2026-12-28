@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 
-pyvicar.assert_api_version("1.0.2", "1.1.0")
+pyvicar.assert_api_version("1.0.2", "3.0.0")
 
 mpi_async = True
 
@@ -36,7 +36,7 @@ def get_last_avg(p):
 
 
 def stat_re_curve():
-    pvmpl.set_default(plt_kwargs=pvmpl.font_sizes_l())
+    pvmpl.set_default(pvmpl.font_sizes_l())
     os.system("mkdir -p stat")
 
     res = [100, 1000, 10000]

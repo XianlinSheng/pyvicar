@@ -17,7 +17,6 @@ def try_run(job, stage, st):
 def compact_post(job_read, *jobs):
     st = FullStatus(Status(), Status())
 
-    job_read.global_begin(st)
     try_run(job_read, "global_begin", st)
 
     outputs = st.g[job_read.name()]

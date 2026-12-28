@@ -7,7 +7,7 @@ import pyvicar
 # generally version a.b.x is backward supported for all x
 # attempts of feature change or deletion will be gathered till the next a.b+1.0
 # this assert is introduced starting from 1.0.1
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 # change this to the install position
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
@@ -60,29 +60,9 @@ c.set_tstep(U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=Fals
 # nproc_node=48, nnode_max=16, ncell_node=100e3
 c.set_partition(nproc_node=16, nnode_max=1)
 
-# set_partition in fact have already enabled job, but here explicit enable it for clarification
-# if the job is already enabled, enabling it again simply does nothing
-# job is autofilled during first enable based on c.input parallel npx/npy settings
-c.job.enable()
+# set_partition enables the job and sets the node and task counts.
 c.job.account = "account"
 c.job.partition = "partition"
-
-# # jobName is set to case name (folder name) when first enabled by autofill
-# c.job.jobname = "tut_sphere"
-
-# # the following two lines are already handled in c.set_partition(...)
-# c.job.nodes = 1
-# c.job.ntasksPerNode = 16
-
-# these are optional to create the recommended new v1.1.0 style job file
-# these will handle an isolated and clean runtime env
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 # write the case input files
 c.write()

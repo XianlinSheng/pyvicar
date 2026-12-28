@@ -9,12 +9,12 @@ from pyvicar.tools.post.time import stat, prepend_fill
 # use at least v1.0.2 if only for postprocess because in lower version
 # instantiating Case(...) alone would truncate existing input files
 # create_json_dict, create_csv_dataframe, stat, prepend_fill, c.draglift.nseries are v1.0.2 features
-pyvicar.assert_api_version("1.0.2", "1.1.0")
+pyvicar.assert_api_version("1.0.2", "3.0.0")
 
 # this is for some presets of plotting fontsize.
 # font_sizes_l() is the default (without importing pvmpl) and will be friendly for plot screen
 # font_sizes_xl() will be friendly for illustration included in another canvas
-pvmpl.set_default(plt_kwargs=pvmpl.font_sizes_l())
+pvmpl.set_default(pvmpl.font_sizes_l())
 
 U = 1
 d = 1

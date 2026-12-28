@@ -262,15 +262,8 @@ class BasicsLinker:
                 f"cd {self._path}; mpirun -np {np} {self.runpath} {f'> {outfile}' if not outfile is None else f''}; cd - > /dev/null"
             )
 
-        # [v1.1.0 reserved] starting from v1.1.0 > log.std will be replaced by slurm redirection
-        # so no need of sed ... anymore
         def bash(self):
-            log = self.job.logfile
-            subprocess.run(
-                ["bash", "-c", f"cd {self._path} && source <(sed 's/> {log}//g' job)"],
-                env=os.environ.copy(),
-                check=True,
-            )
+            subprocess.run(["bash", "job"], cwd=self._path, check=True)
 
         def sbatch(self):
             subprocess.run(

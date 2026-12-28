@@ -41,16 +41,9 @@ A typical ending, adapted from the selected example, retains job configuration, 
 
 ```python
 # Job settings adapted to the user's cluster and task
-c.job.enable()
+# c.job.enable()  # Only needed if you skipped c.set_partition(...).
 c.job.account = "account"
 c.job.partition = "partition"
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 
@@ -86,5 +79,9 @@ The diagnostic values `Umax`, `dx`, `T`, `U`, and `d` are from an example workfl
 ## How do I read and postprocess solver results?
 
 For an existing case, use the `Case` class corresponding to that case and verify that required solver outputs exist. For example, `c.draglift.read()` loads force data and `c.draglift.proc()` processes force series. The postprocessing examples also cover plots, JSON/CSV reports, isosurfaces, slice contours, body animation, recording, compression, and compact datasets. Managed postprocessing artifacts are written under the case's `Post` directory.
+
+Import `compact_post` from `pyvicar.tools.post` and `jobs` from `pyvicar.tools.post.dump` to process frames. For example, pass `jobs.Read(fields=c.dump.cgns, markers=c.dump.marker)` first, followed by processing and rendering jobs. Use `jobs.Plot` and `jobs.SaveCaseAnim` to render a video. See [the compact example](../../examples/03_postprocess/07_compact_post.py).
+
+Use `report.plot_by_matplotlib(fig)` for PNG figures, `report.json_by_dict(data)` for JSON, and `report.csv_by_dataframe([data])` for a flat CSV row. `animation.video_by_ffmpeg(video)` produces MP4 by default. Pass `outformat="gif"` for GIF output.
 
 For a parameterized collection of cases, `examples/04_project/` demonstrates an external project manager that converts parameter codes to settings, creates and runs cases, performs per-case post jobs, transfers selected files, and computes cross-case statistics. This study-specific orchestration is not a built-in `pyvicar` function.

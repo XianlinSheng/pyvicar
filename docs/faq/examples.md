@@ -21,8 +21,7 @@ See [How is a geometry created in different ways?](#how-is-the-geometry-created-
 [Why do I start with motion and substitute geometry but not reversed?]
 (#why-do-i-start-with-motion-and-substitute-geometry-but-not-reversed)
 If doing postprocessing on a single case, use `03_postprocess` and choose the needed job.
-If multiple dump jobs are needed, 
-prefer `07_compact_post` rather than combining single jobs one by one.
+For field and marker animations, start with `07_compact_post.py`.
 See [What is dump post?](#what-is-dump-post), [What is compact post?](#what-is-compact-post).
 If working on a project, use `04_project` and find a suitable study style.
 Typically a flow past sphere would suffice and further modifications can refer to single-case senario.
@@ -215,7 +214,7 @@ For a single-case script in `01_geometry` and `02_motion`,
 the first section in these files is the module import.
 ```python
 import pyvicar
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 ```
 The version assert checks the `pyvicar` version to make sure it supports the features used in the script.
@@ -246,22 +245,11 @@ c.set_partition(nproc_node=16, nnode_max=1)
 See [functions](functions.md) or examples for detail usages.
 The last part before writing is the job information:
 ```python
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 ```
-These are necessary to create a job file that can manage the runtime environment of ViCar3D solver.
-`c.job` represents the `job` file in case folder.
-See [settings](#settings.md) for detail usages.
-Keep this job section full even though you just need to generate files at first without running, 
-because you will still need the job file to run eventually.
+`c.set_partition(...)` already enables the job. Replace the account and partition
+with your cluster settings. See [job settings](settings.md#what-job-settings-can-i-configure).
 The last part is writing and logging:
 ```python
 c.write()

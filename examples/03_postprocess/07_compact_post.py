@@ -1,29 +1,18 @@
 import pyvicar
+
+pyvicar.assert_api_version("2.0.0", "3.0.0")
+
 import pyvicar.tools.log as log
 import pyvicar.tools.mpi as mpi
 import pyvicar.tools.post.dump.jobs as jobs
 import pyvicar.tools.post.dump.labels as lb
 import pyvicar.tools.post.dump.plotter_fs as pf
-from pyvicar.tools.post.dump.compact_post import compact_post
+from pyvicar.tools.post import compact_post
 import numpy as np
 
 # 7. compact post
-# compact post can read in the files only once and produce all neede frames
-# (which is the normal procedure in software)
-
-# if calling multiple create_xxx_video functions repeatedly:
-# isoq angle 1: [read -> isoq -> angle 1 -> frame 1 -> video isoq1]
-# isoq angle 2: [read -> isoq -> angle 2 -> frame 2 -> video isoq2]
-# body angle 1: [read -> body -> angle 1 -> frame 1 -> video body1]
-# body angle 2: [read -> body -> angle 2 -> frame 2 -> video body2]
-# file io and common data filter are processed repeatedly
-
-# compact post is to transpose this array traverse:
-# isoq angle 1: [read |  isoq |  angle 1 |  frame 1 |  video isoq1 | ]
-# isoq angle 2: [read |  isoq |  angle 2 |  frame 2 |  video isoq2 | ]
-# body angle 1: [read |  body |  angle 1 |  frame 1 |  video body1 | ]
-# body angle 2: [read |/ body |/ angle 2 |/ frame 2 |/ video body2 |/]
-# the heaviest read and isoq steps are needed only once and is merged
+# Read each frame once and reuse the mesh for multiple plots and videos.
+# Place the shared calculations before the plotting jobs that consume them.
 
 # each job can define these functions that fit in the overall pipeline:
 # global_begin for all_jobs
@@ -32,8 +21,6 @@ import numpy as np
 #     frame_proc for all_jobs
 #     frame_end for all_jobs
 # global_end for all_jobs
-
-pyvicar.assert_api_version("1.0.3", "1.1.0")  # compact post is 1.0.3 feature
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -47,13 +34,9 @@ isoq_cam_f = pf.set_cam_compass(center, l0=1, r=10, oclock=2)
 midy_cam_f = pf.set_cam_compass(center, l0=1, r=8, oclock=3, pitch=0)
 
 
-# add job objects to compact_post args, each job may write data in the internal status space
-# this status space will eventually be returned to the 'st' below
-# st.g -> global status, st.f -> frame status
-# st.g|f.jobname -> job output dict
-# st.g|f[jobname], same as st.g|f.jobname
-# st.g|f.jobname[objname] -> an output obj of job
-# st.g|f[jobs.ObjPath(jobname, objname)], same as st.g|f.jobname[objname]
+# compact_post returns the shared status. st.g stores global outputs.
+# During each frame, st.f.read["mesh"] and st.f[jobs.ObjPath("read", "mesh")]
+# access the same mesh from the reader.
 
 
 # one can also define customized jobs in the pipeline
@@ -113,7 +96,7 @@ st = compact_post(
         mesh_vol=jobs.ObjPath("read", "mesh"),
         mesh_surf=jobs.ObjPath("read", "bodies"),
     ),
-    # CalcXXX works on point field, surf interp comes from vol cell field
+    # Surface interpolation stores values on points. CalcFunc defaults to cells.
     jobs.CalcNondimP(
         "CP(SURF_NEG)",
         mesh=jobs.ObjPath("read", "bodies"),
@@ -130,6 +113,7 @@ st = compact_post(
         "CDP(SURF_POS_M_NEG)",
         ["CP(SURF_POS)", "CP(SURF_NEG)"],
         lambda pos, neg: pos - neg,
+        topo="point",
         mesh=jobs.ObjPath("read", "bodies"),
     ),
     jobs.Translate(
@@ -168,7 +152,9 @@ st = compact_post(
     # jobs.CalcNondimVec("CVOR", vec_name="VOR", mag0=U),
     # jobs.CalcQ("Q", vel_name="CVEL"),
     jobs.CalcNondimP("CP", vel0=U),
-    jobs.CalcFunc("WXU", ["CVOR", "CVEL"], lambda w, u: np.cross(w, u, axis=-1)),
+    jobs.CalcFunc(
+        "WXU", ["CVOR", "CVEL"], lambda w, u: np.cross(w, u, axis=-1), topo="point"
+    ),
     PrintFields("Before plots"),
     jobs.IsoSurf(
         # create iso surface mesh

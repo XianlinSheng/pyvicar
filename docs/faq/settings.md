@@ -36,7 +36,7 @@ import pyvicar
 Case = pyvicar.import_case("/path/to/ViCar3D/installation")
 ```
 
-The installation root contains `bin/ViCar3D` and `lib/pyvicar_addons`. A commonly used location is `~/opt/ViCar3D/versions/<version>`; treat it as a candidate and confirm that the directory exists and contains the intended version. Do not assume paths in examples match the user's machine.
+The installation root requires `bin/ViCar3D`, `lib/pyvicar_addons/src`, and exactly one version-named module file under `etc/modulefiles/vicar3d/`. A commonly used location is `~/opt/ViCar3D/versions/<version>`; treat it as a candidate and confirm that the directory exists and contains the intended version. Do not assume paths in examples match the user's machine.
 
 `from pyvicar.case import Case` gives the built-in configuration layout without connecting to an installed solver. It can be used to inspect or generate basic configuration files. For solver-backed job generation, execution, and installation-specific features, use the imported `Case`.
 
@@ -56,6 +56,8 @@ For postprocessing on a cluster, the Python environment may need a headless/off-
 
 ## What job settings can I configure?
 
-When a SLURM job is needed, `c.job` settings commonly cover job name, partition, time, nodes, tasks per node, GRES, QoS, account, output/error logs, and additional SLURM flags. Optional environment fields can add Conda deactivation and environment-module purge/use/load commands. Available values and defaults can depend on the imported solver installation and example; inspect those before filling them in.
+Configure the partition, time, nodes, tasks per node, GRES, QoS, account and extra flags on `c.job`. The writer takes the job name, MPI process count and executable from the case when writing. Use `c.set_partition(...)` to set the allocation and process count together. Set nonempty `c.job.output` and `c.job.error` paths to override the Slurm defaults `log.out` and `log.err`.
+
+Generated jobs always purge modules, add the imported installation’s module directory and load its ViCar3D module before launching MPI. Conda deactivation runs first by default. Set `c.job.condaDeactivate = False` to skip only that step.
 
 Job settings belong in the generated Python script so `c.write()` can produce the job file. See [writing and job hooks](functions.md#how-do-i-write-a-case-and-leave-job-submission-to-the-user) for the expected script pattern.

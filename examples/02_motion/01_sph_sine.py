@@ -7,7 +7,7 @@ import numpy as np
 # Re=U*L/nu=200, St=2*A*f/U=0.2, T=5, A is amp so 2*A is peak-to-peak length
 # effective flow pitch at max vel = atan(2*pi*f*A/U) = atan(pi*St)
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -69,17 +69,8 @@ c.set_tstep(U=Umax, dx=dx, T=T, nT=3, nsteps_unit=100, ndumps=50, step_test=Fals
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

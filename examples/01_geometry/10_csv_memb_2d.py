@@ -5,7 +5,7 @@ import numpy as np
 # 10. csv memb
 # this script generate the case file for a flow past 2D plane membrane from csv coord columns at Re=200
 
-pyvicar.assert_api_version("1.0.2", "1.1.0")  # append_csv_membrane_2d is added in 1.0.2
+pyvicar.assert_api_version("1.0.2", "3.0.0")  # append_csv_membrane_2d is added in 1.0.2
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -54,17 +54,8 @@ c.input.hybridization.upwindWeight = 0.1
 # note: 2D poisson iter
 c.input.poisson.itermaxPoisson = 3000
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

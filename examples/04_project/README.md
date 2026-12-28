@@ -6,17 +6,18 @@ and a small project manager system is responsible for defining the code format, 
 creating parameters set, generating case files, and scheduling processings for a given code in the command.
 Several commands are provided in the project root path, 
 and the implementation details or configurations are put in the projmgr folder.
-Such a project folder except the sims/ data can be a git repository synchronizable across platforms. 
-A typical file layout for a project is
+The `01_flow_past_sphere` example uses this layout. Each case directory is named after its study code.
 ```
 - project
  |- run.py  : start/restart a case, python run.py <code>
  |- post.py : postprocess cases, python post.py <job> <code1> ...
  |- stat.py : run statistics, python stat.py <job1> ...
  |- sbatch_job_post : sbatch projmgr/job_post script for a case, sbatch_job_post <code>
- |- pull    : pull simulation data from remote server (only reports, no dump files)
+ |- pull    : download scripts and selected results from the remote server
+ |- push    : upload scripts to the remote server
  |- projmgr
-   |- filter        : rsync file filter for ./pull, only used
+   |- filter-pull   : rsync file filter for ./pull
+   |- filter-push   : rsync file filter for ./push
    |- host          : remote server project path
    |- job_post      : postprocess script template
    |- __init__.py   : init of the mini projmgr system, simply import the submodules
@@ -29,14 +30,23 @@ A typical file layout for a project is
      |- misc        : all required detail implementations or tools
    |- statlib
      |- ...         : structure same as postlib, but job.py contains stat_job() func
- |- sims    : simulation data
-   |- code1 : one case folder
-   |- ...
+ |- re1000devLC : example case directory created by python run.py re1000devLC
+ |- ...
 ```
 Postprocess is to process the output data and generate other datasets within the same case
 so each case is independent and one needs to specify the code to run it.
 Statistics is analysis across cases, it is highly flexible and depends on the parameter space
 and the existing cases, so it does not take arguments and one modifies a script directly in place.
+
+### Render sphere dumps
+
+From `01_flow_past_sphere`, run `python post.py dumpjobs re200devr20tLC` after
+the solver has produced matching field and marker dumps for that case. Replace
+the code with your own or pass several codes to process them in sequence.
+The job reads CGNS fields when available and otherwise uses VTM fields.
+It writes a pressure-colored Q isosurface video to `<code>/Post/Animations/q_p.mp4`.
+Edit [dumpjobs.py](01_flow_past_sphere/projmgr/postlib/dumpjobs.py) to change
+the `compact_post` pipeline. The Slurm template runs the same command.
 
 Here are some common modifications after copying a project example.
 The unmentioned rest of these can be left untouched if simulating the same physical and numerical settings.

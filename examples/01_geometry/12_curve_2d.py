@@ -7,7 +7,7 @@ from pyvicar.geometry.presets import create_cyl_2d, create_plane_2d
 # where both point series are described by a np array, xy coords for points.
 # in shape [npoint, 2], [[x1, y1], ..., [xn, yn]], same format as the npz xy array in example 6
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -80,17 +80,8 @@ c.input.hybridization.upwindWeight = 0.1
 # note: 2D poisson iter
 c.input.poisson.itermaxPoisson = 3000
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

@@ -4,7 +4,7 @@ from pyvicar.geometry.presets import create_cyl_2d
 # 6. npz
 # this script generate the case file for a flow past 2D cylinder from npz coord array at Re=200
 
-pyvicar.assert_api_version("1.0.1", "1.1.0")
+pyvicar.assert_api_version("1.0.1", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -54,17 +54,8 @@ c.input.hybridization.upwindWeight = 0.1
 # note: 2D poisson iter
 c.input.poisson.itermaxPoisson = 3000
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

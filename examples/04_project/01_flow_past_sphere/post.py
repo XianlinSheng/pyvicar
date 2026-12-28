@@ -4,7 +4,7 @@ import pyvicar.tools.mpi as mpi
 import pyvicar.tools.log as log
 
 # usage  : python post.py <job> <code> ...
-# example: python post.py compress re1000devr120LC
+# example: python post.py dumpjobs re200devr20tLC
 
 job = sys.argv[1]
 codes = sys.argv[2:]

@@ -5,10 +5,14 @@
 - **Added** Set Slurm wall time, quality of service and extra directives with `c.job.time`, `qos` and `flags`. Use `set_partition(..., throw_exceed=True)` to reject allocations above the node limit.
 - **Changed** Import line operations from `pyvicar.tools.post.line_calculus` and time filters from `pyvicar.tools.post.time` instead of the parent package.
 - **Added** Read CGNS fields through `c.dump.cgns`. Use `compact_post(jobs.Read(...), ...)` to share frame reads across computations, surface interpolation, time averages and rendering. Use `TimeProbe` for selected frames and `SaveCaseAnim(..., create_video=False)` for snapshots. Processing summaries include time and memory usage.
-- **Changed** Pass callbacks by keyword to `create_isoq_video` because surface interpolation options precede them. ISO and slice videos accept lists of output names and matching styles for multiple views per read.
 - **Changed** Pass one settings dictionary to Matplotlib `set_default` in place of `mpl_kwargs` and `plt_kwargs`. Font presets are larger. Use `font_sizes_nplots` and `font_math` to customize them.
 - **Changed** DataFrame CSV reports omit the index by default. Pass `index=True` to include it. Use `plot_by_pyvista(plotter)` for PNG screenshots.
 - **Added** Combine images with `figure_grid(row_height, rows)` and arrange videos with `pyvicar.tools.ffmpeg.Array`.
 - **Added** Use `Fourier.diff(omega)` for derivatives and `absminmax()` for absolute extrema.
 - **Fixed** VTR assembly raises a descriptive error if the block count and index list length differ.
 - **Added** See `examples/02_motion` for oscillating cylinders and heaving and pitching planes in 2D and 3D.
+- **Changed** Provide one version-named module file under `etc/modulefiles/vicar3d/`. Remove `modulePurge`, `moduleUse` and `moduleLoad` from job configuration. Jobs now always perform all three steps. Conda deactivation defaults to enabled. Set `c.job.condaDeactivate = False` to opt out.
+- **Removed** Job fields `jobName`, `mpinp`, `runpath` and `logfile`, and the `autofill()` method. The writer uses the current case name, process count and executable. Set nonempty `job.output` and `job.error` for Slurm logs (defaults `log.out` and `log.err`). Local `c.bash()` runs the job directly.
+- **Removed** The `create_isoq_video`, `create_slicecontour_video`, `create_bodyanim_video` and `create_recorder_video` helpers and their examples. Use `compact_post` from `pyvicar.tools.post` with jobs from `pyvicar.tools.post.dump`. See `examples/03_postprocess/07_compact_post.py`. For the sphere project run `python post.py dumpjobs <code>`.
+- **Changed** Use `report.plot_by_matplotlib(fig)` in place of `table_visual_by_matplotlib`. Replace `table_by_dict` with `json_by_dict(data)` for JSON or `csv_by_dataframe([data])` for a flat CSV row.
+- **Changed** `video_by_ffmpeg` now defaults to MP4. Pass `outformat="gif"` to request GIF output.

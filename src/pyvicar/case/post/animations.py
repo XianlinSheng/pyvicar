@@ -170,8 +170,7 @@ class Animation(Group, Dict, Readable):
     def name(self):
         return self._name
 
-    # [v1.1.0: default outformat will be "mp4"]
-    def video_by_ffmpeg(self, video, outformat="gif", quiet=False):
+    def video_by_ffmpeg(self, video, outformat="mp4", quiet=False):
         match mpi.parallel_mode():
             case mpi.ParallelMode.Sync:
                 run = mpi.is_host()

@@ -16,7 +16,7 @@
 code="@CODE@"
 
 # mpirun -np 16 python post.py compress $code
-mpirun -np 16 python post.py isoq $code
+mpirun -np 16 python post.py dumpjobs "$code"
 
 
 # notice the memory, normally 16 parallel vtk will take up all memory, 

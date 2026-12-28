@@ -8,7 +8,7 @@ import numpy as np
 # effective flow pitch at max vel = atan(2*pi*f*A/U) = atan(pi*St)
 # effective aoa = eff. flow pitch - aoa amp
 
-pyvicar.assert_api_version("1.0.2", "1.1.0")
+pyvicar.assert_api_version("1.0.2", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -72,17 +72,8 @@ c.input.hybridization.upwindWeight = 0.1
 # note: 2D poisson iter
 c.input.poisson.itermaxPoisson = 3000
 
-c.job.enable()
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.job.condaDeactivate = True
-c.job.modulePurge = True
-c.job.moduleUse = True
-c.job.moduleLoad = True
-c.job.logfile = ""
-c.job.output = "log.out"
-c.job.error = "log.err"
 
 c.write()
 

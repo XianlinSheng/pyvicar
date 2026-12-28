@@ -7,7 +7,7 @@ import pyvicar.tools.mpi as mpi
 
 # use at least v1.0.2 if only for postprocess because in lower version
 # instantiating Case(...) alone would truncate existing input files
-pyvicar.assert_api_version("1.0.2", "1.1.0")
+pyvicar.assert_api_version("1.0.2", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 

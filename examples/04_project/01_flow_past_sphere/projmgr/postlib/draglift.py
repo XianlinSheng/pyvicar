@@ -3,9 +3,9 @@ import pyvicar.tools.matplotlib as pvmpl
 import matplotlib.pyplot as plt
 from pyvicar.tools.post.time import stat, prepend_fill
 
-pyvicar.assert_api_version("1.0.2", "1.1.0")
+pyvicar.assert_api_version("1.0.2", "3.0.0")
 
-pvmpl.set_default(plt_kwargs=pvmpl.font_sizes_l())
+pvmpl.set_default(pvmpl.font_sizes_l())
 
 mpi_async = True
 
