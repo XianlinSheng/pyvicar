@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pandas as pd
 from pyvicar.geometry.presets import (
@@ -8,6 +10,10 @@ from pyvicar.geometry.presets import (
 )
 from pyvicar.geometry.spanned_2dcurve import Spanned2DCurve
 from pyvicar.geometry.trisurface import TriSurface
+
+
+# Released ViCar3D add-ons import append_membrane from the former submodule.
+sys.modules[__name__ + ".common"] = sys.modules[__name__]
 
 
 # pass mesh=None if no surf data is needed (no example for solid, but possible for the memb below)

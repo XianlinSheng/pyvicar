@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from pyvicar._tree import List
 from pyvicar.file import Readable, Series
 from pyvicar._utilities import Optional
-from pyvicar.tools.test.fsi.vtk import is_test, SampleVTM, SampleVTK, SampleVTR
+from pyvicar.tools.vtk_test import is_test, SampleVTM, SampleVTK, SampleVTR
 import pyvicar.tools.log as log
 
 # PYVISTA OPTIONALLY INVOLVED

@@ -119,7 +119,7 @@ class sample_option:
     def sample_combined(cls):
         if not cls._inited:
             cls.use_3ddomain()
-        return cls.sample_combined()
+        return cls._sample_combined
 
 
 class SampleVTM:
@@ -209,7 +209,7 @@ class SampleVTR:
         log.log(
             f"VTR Debug: transferring to pyvista {self._path}, step {self._tstep}, No. {self._seriesi}"
         )
-        return sample_option.sample_combined()[0]
+        return sample_option.sample()[0]
 
     def __repr__(self):
         return f"SampleVTR(tstep = {self._tstep})"

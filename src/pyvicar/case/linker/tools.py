@@ -1,8 +1,8 @@
-import pyvicar.tools.physics_setter.common as phys
-import pyvicar.geometry.case_setter.common as geom
-import pyvicar.grid.case_setter.common as grid
-from pyvicar.grid.previewer.common import show_grid, stat_grid
-import pyvicar.tools.post.case_setter.common as post
+from .. import case_setter as phys
+from pyvicar.geometry import case_setter as geom
+from pyvicar.grid import case_setter as grid
+from pyvicar.grid.previewer import show_grid, stat_grid
+from pyvicar.tools.post import case_setter as post
 
 
 class ToolsLinker:

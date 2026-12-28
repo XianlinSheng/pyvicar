@@ -16,3 +16,7 @@
 - **Removed** The `create_isoq_video`, `create_slicecontour_video`, `create_bodyanim_video` and `create_recorder_video` helpers and their examples. Use `compact_post` from `pyvicar.tools.post` with jobs from `pyvicar.tools.post.dump`. See `examples/03_postprocess/07_compact_post.py`. For the sphere project run `python post.py dumpjobs <code>`.
 - **Changed** Use `report.plot_by_matplotlib(fig)` in place of `table_visual_by_matplotlib`. Replace `table_by_dict` with `json_by_dict(data)` for JSON or `csv_by_dataframe([data])` for a flat CSV row.
 - **Changed** `video_by_ffmpeg` now defaults to MP4. Pass `outformat="gif"` to request GIF output.
+- **Changed** Import case helpers from `pyvicar.case.case_setter` instead of `pyvicar.tools.physics_setter.common`. Drop the trailing `.common` from `pyvicar.geometry.case_setter`, `pyvicar.grid.case_setter`, `pyvicar.grid.previewer` and `pyvicar.tools.post.case_setter` imports. Existing methods on `Case` are unchanged.
+- **Changed** Import VTK test helpers from `pyvicar.tools.vtk_test` instead of `pyvicar.tools.test.fsi.vtk`.
+- **Removed** The thrombosis setup helper is no longer distributed with pyvicar. Projects that need `set_thrombosis_vars` must supply it separately.
+- **Fixed** VTK and VTM test readers now return the cached combined mesh without recursion. The VTR test reader returns the first rectilinear block.
