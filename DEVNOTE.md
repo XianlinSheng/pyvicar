@@ -1,0 +1,14 @@
+- **Changed** Install `pyvicar[post]` for PyVista and FFmpeg support and `pyvicar[mpi]` for MPI. Serial jobs can run without MPI. Under an MPI launcher, use `pyvicar.tools.mpi.MPI()` to access mpi4py and `comm()` for the communicator.
+- **Changed** Case directories are created on write. Call `c.mkdir_all()` before writing other files there. Reading a missing case raises `CasePathError`.
+- **Changed** Load meshes with `TriSurface.from_file(path, startIdx=1)`. STL and OBJ loading use Trimesh vertex merging. Remove the former STL `tol` argument and pass `startIdx` by name. The standalone `stl_reader` module was removed.
+- **Changed** Supply a 2D grid spacing with at most two significant digits for `dz`. Pass refinement options to `create_grid`, or use `refine_kwargs` on `GridModel.create`. Direct `GridModel` construction now requires a refinement dictionary. Read domain dimensions and vertices from `length` and `corners`.
+- **Added** Set Slurm wall time, quality of service and extra directives with `c.job.time`, `qos` and `flags`. Use `set_partition(..., throw_exceed=True)` to reject allocations above the node limit.
+- **Changed** Import line operations from `pyvicar.tools.post.line_calculus` and time filters from `pyvicar.tools.post.time` instead of the parent package.
+- **Added** Read CGNS fields through `c.dump.cgns`. Use `compact_post(jobs.Read(...), ...)` to share frame reads across computations, surface interpolation, time averages and rendering. Use `TimeProbe` for selected frames and `SaveCaseAnim(..., create_video=False)` for snapshots. Processing summaries include time and memory usage.
+- **Changed** Pass callbacks by keyword to `create_isoq_video` because surface interpolation options precede them. ISO and slice videos accept lists of output names and matching styles for multiple views per read.
+- **Changed** Pass one settings dictionary to Matplotlib `set_default` in place of `mpl_kwargs` and `plt_kwargs`. Font presets are larger. Use `font_sizes_nplots` and `font_math` to customize them.
+- **Changed** DataFrame CSV reports omit the index by default. Pass `index=True` to include it. Use `plot_by_pyvista(plotter)` for PNG screenshots.
+- **Added** Combine images with `figure_grid(row_height, rows)` and arrange videos with `pyvicar.tools.ffmpeg.Array`.
+- **Added** Use `Fourier.diff(omega)` for derivatives and `absminmax()` for absolute extrema.
+- **Fixed** VTR assembly raises a descriptive error if the block count and index list length differ.
+- **Added** See `examples/02_motion` for oscillating cylinders and heaving and pitching planes in 2D and 3D.
