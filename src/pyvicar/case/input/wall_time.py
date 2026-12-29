@@ -1,69 +1,52 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV2Formatter
+from pyvicar._format import Kv2Formatter
 
 
-class WallTime(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV2Formatter(f)
-
-        self._children.systemWallTime = Field("systemWallTime", 100.0)
-        self._children.exitSafeTime = Field("exitSafeTime", 99.9)
-        self._children.iSafeTime = Field(
-            "iSafeTime", False, "", Field.vmapPresets.bool2int
-        )
-
-        self._children.iScalar = Field("iScalar", False, "", Field.vmapPresets.bool2int)
-
-        self._children.iFullQ = Field("iFullQ", False, "", Field.vmapPresets.bool2int)
-        self._children.nDimFullQ = Field("nDimFullQ", 3)
-        self._children.stackSize = Field("stackSize", 100)
-        self._children.stackStart = Field("stackStart", 0)
-        self._children.markerFullQ = Field(
-            "markerFullQ", False, "", Field.vmapPresets.bool2int
-        )
-
-        self._children.iPart = Field("iPart", False, "", Field.vmapPresets.bool2int)
-        self._children.iFPM = Field(
-            "iFPM", "off", "", {"off": 0, "x": 1, "y": 2, "z": 3, "power": 4}
-        )
-        self._children.iBodyFPM = Field("iBodyFPM", 0)
-        self._children.resMaxPhi = Field("resMaxPhi", 1e-4)
-        self._children.iVor = Field(
-            "iVor",
-            1,
-            "",
-            {
-                "-adv dot grad(phi)": 0,
-                "-2*rho*vorq": 1,
-                "div(adv)*phi neumann bc": 2,
-                "div(adv)*phi neumann bc 1st upwind": 3,
-            },
-        )
-
-        self._finalize_init()
+class WallTime(ConfiguredGroup, Writable):
+    formatter = Kv2Formatter
+    system_wall_time = DefField(100.0)
+    exit_safe_time = DefField(99.9)
+    i_safe_time = DefField(False, {False: 0, True: 1})
+    i_scalar = DefField(False, {False: 0, True: 1})
+    i_full_q = DefField(False, {False: 0, True: 1})
+    n_dim_full_q = DefField(3)
+    stack_size = DefField(100)
+    stack_start = DefField(0)
+    marker_full_q = DefField(False, {False: 0, True: 1})
+    i_part = DefField(False, {False: 0, True: 1})
+    i_fpm = DefField("off", {"off": 0, "x": 1, "y": 2, "z": 3, "power": 4})
+    i_body_fpm = DefField(0)
+    res_max_phi = DefField(0.0001)
+    i_vor = DefField(
+        1,
+        {
+            "-adv dot grad(phi)": 0,
+            "-2*rho*vorq": 1,
+            "div(adv)*phi neumann bc": 2,
+            "div(adv)*phi neumann bc 1st upwind": 3,
+        },
+    )
 
     def write(self):
-        self._formatter += self._children.systemWallTime
-        self._formatter += self._children.exitSafeTime
-        self._formatter += self._children.iSafeTime
+        self._formatter += self._children.system_wall_time
+        self._formatter += self._children.exit_safe_time
+        self._formatter += self._children.i_safe_time
         self._formatter.write()
 
-        self._formatter += self._children.iScalar
+        self._formatter += self._children.i_scalar
         self._formatter.write()
 
-        self._formatter += self._children.iFullQ
-        self._formatter += self._children.nDimFullQ
-        self._formatter += self._children.stackSize
-        self._formatter += self._children.stackStart
-        self._formatter += self._children.markerFullQ
+        self._formatter += self._children.i_full_q
+        self._formatter += self._children.n_dim_full_q
+        self._formatter += self._children.stack_size
+        self._formatter += self._children.stack_start
+        self._formatter += self._children.marker_full_q
         self._formatter.write()
 
-        self._formatter += self._children.iPart
-        self._formatter += self._children.iFPM
-        self._formatter += self._children.iBodyFPM
-        self._formatter += self._children.resMaxPhi
-        self._formatter += self._children.iVor
+        self._formatter += self._children.i_part
+        self._formatter += self._children.i_fpm
+        self._formatter += self._children.i_body_fpm
+        self._formatter += self._children.res_max_phi
+        self._formatter += self._children.i_vor
         self._formatter.write()

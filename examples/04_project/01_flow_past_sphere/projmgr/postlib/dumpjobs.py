@@ -11,7 +11,7 @@ mpi_async = False
 
 
 def post_dumpjobs(p):
-    c = p.Case(p.name)
+    c = p.case_cls(p.name)
     c.dump.read()
     fields = c.dump.cgns or c.dump.vtm
     return compact_post(

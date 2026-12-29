@@ -8,7 +8,7 @@ from collections import defaultdict
 # PYVISTA OPTIONALLY INVOLVED
 
 
-class CGNSList(List, Readable, Optional):
+class CgnsList(List, Readable, Optional):
     def __init__(self, case):
         List.__init__(self)
         Readable.__init__(self)
@@ -28,7 +28,7 @@ class CGNSList(List, Readable, Optional):
         return super().insert(*args, **kwargs)
 
     def _elemcheck(self, new):
-        if not isinstance(new, CGNS):
+        if not isinstance(new, Cgns):
             raise TypeError(
                 f"Expected a CGNS object inside CGNSList, but encountered {repr(new)}"
             )
@@ -50,7 +50,7 @@ class CGNSList(List, Readable, Optional):
             self._case.path / "FieldsFiles", (r"fields\.(\d+)\.cgns")
         )
         for i, file in enumerate(series):
-            cgns = CGNS(file.path, file.idxes[0], i + self._startidx)
+            cgns = Cgns(file.path, file.idxes[0], i + self._start_idx)
             self._append(cgns)
 
         if series:
@@ -59,11 +59,11 @@ class CGNSList(List, Readable, Optional):
         return series
 
 
-class CGNS:
-    def __init__(self, path, tstep, seriesi):
+class Cgns:
+    def __init__(self, path, tstep, series_idx):
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     def to_pyvista(self):
         import pyvista as pv
@@ -81,11 +81,11 @@ class CGNS:
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     def __repr__(self):
-        return f"CGNS(tstep = {self._tstep})"
+        return f"Cgns(tstep = {self._tstep})"
 
 
 def combine_xyz_vectors(mesh):

@@ -1,0 +1,5 @@
+children:
+  solver_type:
+    type: modify_field
+    config:
+      modify_vmap: {srj: 4}

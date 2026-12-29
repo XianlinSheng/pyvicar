@@ -1,6 +1,6 @@
 import pyvicar.tools.log as log
 import pyvicar.tools.mpi as mpi
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from pyvicar._format import Table
 from .basics import FullStatus, PostJob
 import numpy as np
@@ -45,11 +45,11 @@ class Loop(PostJob):
         deltas = loop["jobs_frameproc_dmib"]
         if mpi.is_mpi_env():
             comm = mpi.comm()
-            MPI = mpi.MPI()
-            comm.Allreduce(MPI.IN_PLACE, times, op=MPI.SUM)
-            comm.Allreduce(MPI.IN_PLACE, deltas, op=MPI.SUM)
+            mpi_api = mpi.get_mpi()
+            comm.Allreduce(mpi_api.IN_PLACE, times, op=mpi_api.SUM)
+            comm.Allreduce(mpi_api.IN_PLACE, deltas, op=mpi_api.SUM)
             for key in ("frameproc_init_mib", "frameproc_count"):
-                loop[key] = comm.allreduce(loop[key], op=MPI.SUM)
+                loop[key] = comm.allreduce(loop[key], op=mpi_api.SUM)
         times /= loop["nframes"]
         if loop["frameproc_count"]:
             deltas /= loop["frameproc_count"]
@@ -81,7 +81,7 @@ class Read(PostJob):
     def __init__(self, fields=None, markers=None, **kwargs):
         self.fields = fields
         self.markers = markers
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "read_fields_data": True,
@@ -219,7 +219,7 @@ class TimeProbe(PostJob):
     def __init__(self, header, *probes, **kwargs):
         self.header = header
         self.probes = [
-            args.add_default(
+            Args.add_default(
                 probe,
                 {
                     "t": None,
@@ -231,7 +231,7 @@ class TimeProbe(PostJob):
             )
             for probe in probes
         ]
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {},
             inplace=True,
@@ -279,7 +279,7 @@ class TimeProbe(PostJob):
         if mpi.is_mpi_env():
             triggered = np.array([probe["triggered"] for probe in probes], dtype=bool)
             tmp = np.empty_like(triggered)
-            mpi.comm().Allreduce(triggered, tmp, op=mpi.MPI().LOR)
+            mpi.comm().Allreduce(triggered, tmp, op=mpi.get_mpi().LOR)
             for probe, triggered1 in zip(probes, tmp):
                 probe["triggered"] = triggered1
 

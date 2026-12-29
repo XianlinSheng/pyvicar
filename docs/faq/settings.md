@@ -5,14 +5,14 @@
 A `Case` exposes a structured tree of settings. Nested attributes generally correspond to sections and fields in ViCar3D input files. For example:
 
 - `c.input.parallel.npx` is the `npx` setting in the `parallel` section of `input.dat`.
-- `c.canonicalBody.bodies[1].general.bodyTypes` accesses the `bodyTypes` setting in the first body's `general` section in `canonical_body_in.dat`.
+- `c.canonical_body.bodies[1].general.body_type` accesses the `body_type` setting in the first body's `general` section in `canonical_body_in.dat`.
 
 The body-list index starts at **1**. The main top-level groups are:
 
 - `input`: solver input sections such as parallelization, domain, boundary conditions, timestep, and Poisson settings.
 - `probe`: probe input configuration.
-- `canonicalBody`: body definitions and their settings.
-- `unstrucSurface`: unstructured surface geometry.
+- `canonical_body`: body definitions and their settings.
+- `unstruc_surface`: unstructured surface geometry.
 - `srj` and `om2edge`: specialized solver input sections.
 - `xgrid`, `ygrid`, and `zgrid`: coordinate grid files.
 - `job`: optional job-script settings.
@@ -36,11 +36,11 @@ import pyvicar
 Case = pyvicar.import_case("/path/to/ViCar3D/installation")
 ```
 
-The installation root requires `bin/ViCar3D`, `lib/pyvicar_addons/src`, and exactly one version-named module file under `etc/modulefiles/vicar3d/`. A commonly used location is `~/opt/ViCar3D/versions/<version>`; treat it as a candidate and confirm that the directory exists and contains the intended version. Do not assume paths in examples match the user's machine.
+The installation root requires `bin/ViCar3D`, `lib/pyvicar_addons/src/pyvicar_addons/case/case.yaml`, and exactly one version-named module file under `etc/modulefiles/vicar3d/`. A commonly used location is `~/opt/ViCar3D/versions/<version>`; treat it as a candidate and confirm that the directory exists and contains the intended version. Do not assume paths in examples match the user's machine.
 
 `from pyvicar.case import Case` gives the built-in configuration layout without connecting to an installed solver. It can be used to inspect or generate basic configuration files. For solver-backed job generation, execution, and installation-specific features, use the imported `Case`.
 
-Use one built-in or installation-specific `Case` layout per Python process. Examples may use `pyvicar.assert_api_version(minimum, maximum)` to check compatibility; follow the range used by the closest example when relying on version-specific behavior.
+Each class returned by `import_case(prefix)` stays bound to its installation. Multiple classes can coexist with the built-in case. See the [add-on examples](../../examples/05_addons/README.md) and [field migration table](case-names.md). Examples may use `pyvicar.assert_api_version(minimum, maximum)` to check compatibility; follow the range used by the closest example when relying on version-specific behavior.
 
 ## How do solver versions affect settings?
 
@@ -58,6 +58,6 @@ For postprocessing on a cluster, the Python environment may need a headless/off-
 
 Configure the partition, time, nodes, tasks per node, GRES, QoS, account and extra flags on `c.job`. The writer takes the job name, MPI process count and executable from the case when writing. Use `c.set_partition(...)` to set the allocation and process count together. Set nonempty `c.job.output` and `c.job.error` paths to override the Slurm defaults `log.out` and `log.err`.
 
-Generated jobs always purge modules, add the imported installation’s module directory and load its ViCar3D module before launching MPI. Conda deactivation runs first by default. Set `c.job.condaDeactivate = False` to skip only that step.
+Generated jobs always purge modules, add the imported installation’s module directory and load its ViCar3D module before launching MPI. Conda deactivation runs first by default. Set `c.job.conda_deactivate = False` to skip only that step.
 
 Job settings belong in the generated Python script so `c.write()` can produce the job file. See [writing and job hooks](functions.md#how-do-i-write-a-case-and-leave-job-submission-to-the-user) for the expected script pattern.

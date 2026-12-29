@@ -11,20 +11,20 @@ class IndexedFile:
 
 
 class Series(Iterable):
-    def __init__(self, nameformat, files):
-        self._nameformat = nameformat
+    def __init__(self, name_format, files):
+        self._name_format = name_format
         self._files = files
 
     @property
-    def nameformat(self):
-        return self._nameformat
+    def name_format(self):
+        return self._name_format
 
     def __iter__(self):
         return iter(self._files)
 
-    # e.g. nameformat = r'file\.(\d{4})\.(\d{3})\.txt'
-    def from_format(basepath, nameformat):
-        regex_pattern = re.compile(nameformat)
+    # e.g. name_format = r'file\.(\d{4})\.(\d{3})\.txt'
+    def from_format(basepath, name_format):
+        regex_pattern = re.compile(name_format)
 
         files = []
         for file in Path(basepath).iterdir():
@@ -36,7 +36,7 @@ class Series(Iterable):
 
         files.sort(key=lambda obj: obj.idxes)
 
-        return Series(nameformat, files)
+        return Series(name_format, files)
 
     def __bool__(self):
         return len(self._files) != 0

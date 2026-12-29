@@ -8,37 +8,37 @@ class Spanned2DCurve(TriSurface):
         self,
         xyz: Dataset2D,
         conn: Dataset2D,  # point idx starts from 0
-        n2dpoint: int,  # n points as a curve
-        n2dseg: int,  # n segments as a curve
-        nlayertri: int,  # n triangles in one spanned layer
-        nlayer: int,
+        n_points_2d: int,  # n points as a curve
+        n_segments_2d: int,  # n segments as a curve
+        n_triangles_per_layer: int,  # n triangles in one spanned layer
+        n_layers: int,
         nz: int,  # nz = n layers + 1 (one layer is between two z levels)
         cycled: bool,
     ):
 
         TriSurface.__init__(self, xyz, conn)
-        self._n2dpoint = n2dpoint
-        self._n2dseg = n2dseg
-        self._nlayertri = nlayertri
-        self._nlayer = nlayer
+        self._n_points_2d = n_points_2d
+        self._n_segments_2d = n_segments_2d
+        self._n_triangles_per_layer = n_triangles_per_layer
+        self._n_layers = n_layers
         self._nz = nz
         self._cycled = cycled
 
     @property
-    def n2dpoint(self):
-        return self._n2dpoint
+    def n_points_2d(self):
+        return self._n_points_2d
 
     @property
-    def n2dseg(self):
-        return self._n2dseg
+    def n_segments_2d(self):
+        return self._n_segments_2d
 
     @property
-    def nlayertri(self):
-        return self._nlayertri
+    def n_triangles_per_layer(self):
+        return self._n_triangles_per_layer
 
     @property
-    def nlayer(self):
-        return self._nlayer
+    def n_layers(self):
+        return self._n_layers
 
     @property
     def nz(self):
@@ -49,7 +49,7 @@ class Spanned2DCurve(TriSurface):
         return self._cycled
 
     def from_2d_xy(
-        xy: np.ndarray, nz: int, dz: float, cycled: bool = False, startIdx: int = 1
+        xy: np.ndarray, nz: int, dz: float, cycled: bool = False, start_idx: int = 1
     ):
         if np.issubdtype(xy.dtype, np.integer):
             xy = np.array(xy, dtype=float)
@@ -64,8 +64,8 @@ class Spanned2DCurve(TriSurface):
                 f"Expected n*2 shape for xy2 list, but encountered {xy.shape}"
             )
 
-        npoint = xy.shape[0]
-        nseg = npoint if cycled else npoint - 1
+        n_points = xy.shape[0]
+        nseg = n_points if cycled else n_points - 1
 
         zs = []
         for zi in range(nz):
@@ -76,13 +76,13 @@ class Spanned2DCurve(TriSurface):
         xys = np.tile(xy, (nz, 1))
         xyzs = np.concatenate((xys, zs[:, np.newaxis]), axis=1)
 
-        nlayer = nz - 1
-        nlayertri = nseg * 2
+        n_layers = nz - 1
+        n_triangles_per_layer = nseg * 2
 
         # construct one layer first
-        conn = np.zeros((nlayertri, 3), dtype=int)
+        conn = np.zeros((n_triangles_per_layer, 3), dtype=int)
 
-        #  ...  ... + zi * npoint
+        #  ...  ... + zi * n_points
         #   v    v
         # D +----+ C
         #   |\   |
@@ -93,43 +93,43 @@ class Spanned2DCurve(TriSurface):
         #   ^    ^
         #   i   i+1
 
-        A = np.arange(npoint - 1, dtype=int)
-        B = np.arange(1, npoint, dtype=int)
+        lower_start = np.arange(n_points - 1, dtype=int)
+        lower_end = np.arange(1, n_points, dtype=int)
         if cycled:
-            A = np.concatenate([A, np.array([npoint - 1])], dtype=int)
-            B = np.concatenate([B, np.array([0])], dtype=int)
+            lower_start = np.concatenate([lower_start, np.array([n_points - 1])], dtype=int)
+            lower_end = np.concatenate([lower_end, np.array([0])], dtype=int)
 
-        C = B + npoint
-        D = A + npoint
+        upper_end = lower_end + n_points
+        upper_start = lower_start + n_points
 
         # first node for tris
-        conn[0::2, 0] = A
-        conn[1::2, 0] = B
+        conn[0::2, 0] = lower_start
+        conn[1::2, 0] = lower_end
 
         # second node for tris
-        conn[0::2, 1] = B
-        conn[1::2, 1] = C
+        conn[0::2, 1] = lower_end
+        conn[1::2, 1] = upper_end
 
         # third node for tris
-        conn[0::2, 2] = D
-        conn[1::2, 2] = D
+        conn[0::2, 2] = upper_start
+        conn[1::2, 2] = upper_start
 
         # repeat and offset for the remaining layers
         conns = []
         for zi in range(nz - 1):
-            conns.append(conn + npoint * zi)
+            conns.append(conn + n_points * zi)
 
         conns = np.vstack(conns)
 
-        conns += startIdx
+        conns += start_idx
 
         return Spanned2DCurve(
-            xyz=Dataset2D(xyzs, startIdx=startIdx),
-            conn=Dataset2D(conns, startIdx=startIdx),
-            n2dpoint=npoint,
-            n2dseg=nseg,
-            nlayertri=nlayertri,
-            nlayer=nlayer,
+            xyz=Dataset2D(xyzs, start_idx=start_idx),
+            conn=Dataset2D(conns, start_idx=start_idx),
+            n_points_2d=n_points,
+            n_segments_2d=nseg,
+            n_triangles_per_layer=n_triangles_per_layer,
+            n_layers=n_layers,
             nz=nz,
             cycled=cycled,
         )

@@ -8,17 +8,16 @@ from pyvicar.tools.post.time import stat, prepend_fill
 
 # use at least v1.0.2 if only for postprocess because in lower version
 # instantiating Case(...) alone would truncate existing input files
-# create_json_dict, create_csv_dataframe, stat, prepend_fill, c.draglift.nseries are v1.0.2 features
-pyvicar.assert_api_version("1.0.2", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 # this is for some presets of plotting fontsize.
 # font_sizes_l() is the default (without importing pvmpl) and will be friendly for plot screen
 # font_sizes_xl() will be friendly for illustration included in another canvas
 pvmpl.set_default(pvmpl.font_sizes_l())
 
-U = 1
+velocity = 1
 d = 1
-A = d**2
+area = d**2
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
@@ -45,9 +44,9 @@ fig = plt.figure()
 ax = fig.add_subplot()
 
 # C = F/(1/2*rho*U^2*A) vicar3d solver has already divided 1/2, but no U and A (or L) yet
-cx = forces.cx[0] / (U**2 * A)
-cy = forces.cy[0] / (U**2 * A)
-cz = forces.cz[0] / (U**2 * A)
+cx = forces.cx[0] / (velocity**2 * area)
+cy = forces.cy[0] / (velocity**2 * area)
+cz = forces.cz[0] / (velocity**2 * area)
 
 ax.plot(forces.time, cx, label="cx")
 ax.plot(forces.time, cy, label="cy")
@@ -79,9 +78,9 @@ c.create_json_dict(
 # output filtered cleaned series, prepend_fill 0 to original series length
 c.create_csv_dataframe(
     {
-        "cx": prepend_fill(cx, c.draglift.nseries, 0),
-        "cy": prepend_fill(cy, c.draglift.nseries, 0),
-        "cz": prepend_fill(cz, c.draglift.nseries, 0),
+        "cx": prepend_fill(cx, c.draglift.n_series, 0),
+        "cy": prepend_fill(cy, c.draglift.n_series, 0),
+        "cz": prepend_fill(cz, c.draglift.n_series, 0),
     },
     "draglift",
 )

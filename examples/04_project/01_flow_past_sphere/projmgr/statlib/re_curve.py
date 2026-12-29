@@ -6,28 +6,28 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 
-pyvicar.assert_api_version("1.0.2", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 mpi_async = True
 
 
 def get_last_avg(p):
-    c = p.Case(p.name)
+    c = p.case_cls(p.name)
     c.draglift.read()
 
     tn = c.draglift.time1[-1]
 
     dl = c.draglift.proc(
-        cut=[tn - 25 * p.T, None],
+        cut=[tn - 25 * p.time_scale, None],
         sum_force=True,
         sum_moment=False,
         sum_power=False,
         sum_area=False,
-        filter_cutoff_period=0.05 * p.T,
+        filter_cutoff_period=0.05 * p.time_scale,
     )
 
     # solver already divided 1/2
-    constant = p.U**2 * np.pi * p.d**2 / 4
+    constant = p.velocity**2 * np.pi * p.d**2 / 4
     return {
         "cx": np.mean(dl.cx[0] / constant),
         "cy": np.mean(dl.cy[0] / constant),

@@ -1,13 +1,17 @@
+from pyvicar.config import ConfiguredGroup, DefField
 import numpy as np
 from pathlib import Path
 from pyvicar._utilities.optional import Optional
-from pyvicar._tree import Group, Field
+from pyvicar._tree import Group
 from pyvicar.file import Writable, lazy_open
 from pyvicar._format import DatasetFormatter
 
 
-class NonuniformGrid(Group, Writable, Optional):
-    def __init__(self, path):
+class NonuniformGrid(ConfiguredGroup, Writable, Optional):
+    nodes = DefField(np.zeros((0, 1), dtype=float))
+
+    def __init__(self, path, *, definition=None):
+        self._definition = definition
         Group.__init__(self)
         Writable.__init__(self)
         Optional.__init__(self)
@@ -18,11 +22,9 @@ class NonuniformGrid(Group, Writable, Optional):
     def _init(self):
         self._f = lazy_open(self._path, "w")
         self._formatter = DatasetFormatter(self._f)
-        self._formatter.printidx = True
+        self._formatter.print_idx = True
 
-        self._children.nodes = Field("nodes", np.zeros((0, 1), dtype=float))
-
-        self._finalize_init()
+        self._build_children(self._definition)
 
     def enable(self):
         if self:

@@ -1,14 +1,20 @@
+from pyvicar.config import ConfiguredGroup, DefField, DefList, DefGroup
 from pathlib import Path
 from pyvicar._utilities import Optional
-from pyvicar._tree import Group, Field
+from pyvicar._tree import Group
 from pyvicar.file import Writable, lazy_open
 from pyvicar._format import DatasetFormatter
 from pyvicar._datatype import Point3D
 from .surfaces import Surfaces
+from .surface import Surface
 
 
-class UnstrucSurface(Group, Writable, Optional):
-    def __init__(self, path):
+class UnstrucSurface(ConfiguredGroup, Writable, Optional):
+    fluid_point = DefField(Point3D([0, 0, 0]))
+    surfaces = DefList(DefGroup(Surface), Surfaces)
+
+    def __init__(self, path, *, definition=None):
+        self._definition = definition
         Group.__init__(self)
         Writable.__init__(self)
         Optional.__init__(self)
@@ -20,10 +26,7 @@ class UnstrucSurface(Group, Writable, Optional):
         self._f = lazy_open(self._path, "w")
         self._formatter = DatasetFormatter(self._f)
 
-        self._children.fluidPoint = Field("fluidPoint", Point3D([0, 0, 0]))
-        self._children.surfaces = Surfaces(self._f)
-
-        self._finalize_init()
+        self._build_children(self._definition)
 
     def enable(self):
         if self:
@@ -42,7 +45,7 @@ class UnstrucSurface(Group, Writable, Optional):
         for surface in self._children.surfaces:
             surface.write()
             # This is the requirement of the input format
-            self._formatter += self._children.fluidPoint
+            self._formatter += self._children.fluid_point
             self._formatter.write()
 
         f.flush()

@@ -1,49 +1,40 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
+from pyvicar._format import Kv1Formatter
 
 
-class WallPorousVelocity(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        self._children.mMinWallVelocity = Field("mMinWallVelocity", 0)
-        self._children.mMaxWallVelocity = Field("mMaxWallVelocity", 0)
-
-        self._children.ampVelX = Field("ampVelX", 0.0)
-        self._children.ampVelY = Field("ampVelY", 0.0)
-        self._children.ampVelZ = Field("ampVelZ", 0.0)
-
-        self._children.freqVelX = Field("freqVelX", 0.0)
-        self._children.freqVelY = Field("freqVelY", 0.0)
-        self._children.freqVelZ = Field("freqVelZ", 0.0)
-
-        self._children.phaseVelX = Field("phaseVelX", 0.0)
-        self._children.phaseVelY = Field("phaseVelY", 0.0)
-        self._children.phaseVelZ = Field("phaseVelZ", 0.0)
-
-        self._finalize_init()
+class WallPorousVelocity(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    m_min_wall_velocity = DefField(0)
+    m_max_wall_velocity = DefField(0)
+    amp_vel_x = DefField(0.0)
+    amp_vel_y = DefField(0.0)
+    amp_vel_z = DefField(0.0)
+    freq_vel_x = DefField(0.0)
+    freq_vel_y = DefField(0.0)
+    freq_vel_z = DefField(0.0)
+    phase_vel_x = DefField(0.0)
+    phase_vel_y = DefField(0.0)
+    phase_vel_z = DefField(0.0)
 
     def write(self):
-        self._formatter += self._children.mMinWallVelocity
-        self._formatter += self._children.mMaxWallVelocity
+        self._formatter += self._children.m_min_wall_velocity
+        self._formatter += self._children.m_max_wall_velocity
         self._formatter.splittext = "|-porous"
         self._formatter.write()
         self._formatter.splittext = " |-"
 
-        self._formatter += self._children.ampVelX
-        self._formatter += self._children.ampVelY
-        self._formatter += self._children.ampVelZ
+        self._formatter += self._children.amp_vel_x
+        self._formatter += self._children.amp_vel_y
+        self._formatter += self._children.amp_vel_z
         self._formatter.write()
 
-        self._formatter += self._children.freqVelX
-        self._formatter += self._children.freqVelY
-        self._formatter += self._children.freqVelZ
+        self._formatter += self._children.freq_vel_x
+        self._formatter += self._children.freq_vel_y
+        self._formatter += self._children.freq_vel_z
         self._formatter.write()
 
-        self._formatter += self._children.phaseVelX
-        self._formatter += self._children.phaseVelY
-        self._formatter += self._children.phaseVelZ
+        self._formatter += self._children.phase_vel_x
+        self._formatter += self._children.phase_vel_y
+        self._formatter += self._children.phase_vel_z
         self._formatter.write()

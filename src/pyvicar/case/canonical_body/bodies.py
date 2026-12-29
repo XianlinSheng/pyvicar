@@ -1,22 +1,19 @@
 from pyvicar._tree import List
 from pyvicar.file import Writable
-from .body import Body
-from pyvicar.tools.miscellaneous import args
 
 
 class Bodies(List, Writable):
-    def __init__(self, f, config={}):
+    def __init__(self, f, *, element):
         List.__init__(self)
         Writable.__init__(self)
 
         self._f = f
-        self._body_cls = config["body_cls"]
-        self._body_config = config
+        self._element = element
 
     def _elemcheck(self, new):
-        if not isinstance(new, self._body_cls):
+        if not isinstance(new, self._element.cls):
             raise TypeError(
-                f"Expected a {self._body_cls.__name__} object, but encountered {repr(new)}"
+                f"Expected a {self._element.cls.__name__} object, but encountered {repr(new)}"
             )
 
     def write(self):
@@ -26,15 +23,16 @@ class Bodies(List, Writable):
             body.write()
             f.write("\n")
 
-    def appendnew(self, n=1):
-        newobjs = [self._body_cls(self._f, config=self._body_config) for _ in range(n)]
+    def _new_body(self):
+        return self._element.build(self, str(len(self)))
+
+    def append_new(self, n=1):
+        newobjs = [self._new_body() for _ in range(n)]
         self._childrenlist += newobjs
         if n == 1:
             return newobjs[0]
         else:
             return newobjs
 
-    def resetnew(self, n=1):
-        self._childrenlist = [
-            self._body_cls(self._f, config=self._body_config) for _ in range(n)
-        ]
+    def reset_new(self, n=1):
+        self._childrenlist = [self._new_body() for _ in range(n)]

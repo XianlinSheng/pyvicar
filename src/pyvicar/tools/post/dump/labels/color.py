@@ -26,7 +26,7 @@ class ColorField(ColorBase):
 
     def add_mesh_kwargs(self):
         return {
-            "scalars": self.field.fullname(),
+            "scalars": self.field.full_name(),
             "cmap": self.cmap,
             "clim": self.clim,
             "show_scalar_bar": True,

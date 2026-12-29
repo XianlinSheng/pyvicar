@@ -25,12 +25,12 @@ class Fourier:
         return cls(1, np.array([[0], [0]]), c)
 
     def _rasterize(self, resolution):
-        N = resolution
+        n = resolution
 
         a = np.asarray(self.ab[0, :])
         b = np.asarray(self.ab[1, :])
 
-        x = np.linspace(0, 2 * np.pi, N, endpoint=False)
+        x = np.linspace(0, 2 * np.pi, n, endpoint=False)
 
         n = np.arange(1, self.n + 1)
 

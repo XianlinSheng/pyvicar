@@ -13,7 +13,8 @@ requires-python = ">=3.8,<3.13"
 dependencies = [
     "numpy",
     "scipy",
-    "trimesh",
+    "PyYAML>=6",
+    "packaging",
     "trimesh",
     "pandas",
     "h5py",

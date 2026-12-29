@@ -1,25 +1,17 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
+from pyvicar._format import Kv1Formatter
 
 
-class Position(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        self._children.radiusx = Field("radiusx", 0.0)
-        self._children.radiusy = Field("radiusy", 0.0)
-        self._children.radiusz = Field("radiusz", 0.0)
-
-        self._children.centx = Field("centx", 0.0)
-        self._children.centy = Field("centy", 0.0)
-        self._children.centz = Field("centz", 0.0)
-
-        self._children.alpha = Field("alpha", 0.0)
-
-        self._finalize_init()
+class Position(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    radiusx = DefField(0.0)
+    radiusy = DefField(0.0)
+    radiusz = DefField(0.0)
+    centx = DefField(0.0)
+    centy = DefField(0.0)
+    centz = DefField(0.0)
+    alpha = DefField(0.0)
 
     def write(self):
         self._formatter += self._children.radiusx

@@ -28,7 +28,7 @@ c = Case("tut_sphere")
 
 c.read()
 
-U = 1
+velocity = 1
 center = [20, 20, 20]
 isoq_cam_f = pf.set_cam_compass(center, l0=1, r=10, oclock=2)
 midy_cam_f = pf.set_cam_compass(center, l0=1, r=8, oclock=3, pitch=0)
@@ -101,13 +101,13 @@ st = compact_post(
         "CP(SURF_NEG)",
         mesh=jobs.ObjPath("read", "bodies"),
         p_name="P(SURF_NEG)",
-        vel0=U,
+        vel0=velocity,
     ),
     jobs.CalcNondimP(
         "CP(SURF_POS)",
         mesh=jobs.ObjPath("read", "bodies"),
         p_name="P(SURF_POS)",
-        vel0=U,
+        vel0=velocity,
     ),
     jobs.CalcFunc(
         "CDP(SURF_POS_M_NEG)",
@@ -145,13 +145,13 @@ st = compact_post(
     ),
     jobs.ToPoints(jobs.ObjPath("read", "mesh"), keep=False),
     # these CalcXXX default mesh=jobs.ObjPath("read", "mesh") and output inplace
-    jobs.CalcNondimVec("CVEL", vec_name="VEL", mag0=U),
+    jobs.CalcNondimVec("CVEL", vec_name="VEL", mag0=velocity),
     # CalcNabla computes GRAD DIV VOR Q in one run faster, can replace multiple calls
     jobs.CalcNabla(field="CVEL", grad=None, div=None, curl="CVOR", q="Q"),
     # jobs.CalcVor("VOR", vel_name="VEL"),
-    # jobs.CalcNondimVec("CVOR", vec_name="VOR", mag0=U),
+    # jobs.CalcNondimVec("CVOR", vec_name="VOR", mag0=velocity),
     # jobs.CalcQ("Q", vel_name="CVEL"),
-    jobs.CalcNondimP("CP", vel0=U),
+    jobs.CalcNondimP("CP", vel0=velocity),
     jobs.CalcFunc(
         "WXU", ["CVOR", "CVEL"], lambda w, u: np.cross(w, u, axis=-1), topo="point"
     ),

@@ -9,8 +9,8 @@ class TriSurface:
     def __init__(self, xyz: Dataset2D, conn: Dataset2D):
         self._xyz = xyz
         self._conn = conn
-        self._nPoint = xyz.shape[0]
-        self._nElem = conn.shape[0]
+        self._n_points = xyz.shape[0]
+        self._n_elements = conn.shape[0]
 
     @property
     def xyz(self):
@@ -21,16 +21,16 @@ class TriSurface:
         return self._conn
 
     @property
-    def nPoint(self):
-        return self._nPoint
+    def n_points(self):
+        return self._n_points
 
     @property
-    def nElem(self):
-        return self._nElem
+    def n_elements(self):
+        return self._n_elements
 
     @property
-    def startidx(self):
-        return self._xyz.startidx
+    def start_idx(self):
+        return self._xyz.start_idx
 
     def copy(self):
         return TriSurface(self._xyz.copy(), self._conn.copy())
@@ -44,7 +44,7 @@ class TriSurface:
 
     def to_pyvista(self):
         points = self._xyz.arr
-        faces = self._conn.arr - self._conn.startidx
+        faces = self._conn.arr - self._conn.start_idx
 
         # pyvista takes: [3, i0, i1, i2, 3, i0, i1, i2, ...]
         faces_pv = np.hstack([np.full((faces.shape[0], 1), 3), faces]).ravel()
@@ -55,11 +55,11 @@ class TriSurface:
 
     def to_trimesh(self):
         return trimesh.Trimesh(
-            vertices=self._xyz.arr, faces=(self._conn.arr - self._xyz.startidx)
+            vertices=self._xyz.arr, faces=(self._conn.arr - self._xyz.start_idx)
         )
 
-    def to_numpy(self, toStartIdx: int = 0):
-        return self._xyz.arr, self._conn.arr + (toStartIdx - self._xyz.startidx)
+    def to_numpy(self, to_start_idx: int = 0):
+        return self._xyz.arr, self._conn.arr + (to_start_idx - self._xyz.start_idx)
 
     def to_stl(self, filename):
         self.to_trimesh().export(f"{filename}.stl")
@@ -68,7 +68,7 @@ class TriSurface:
         self.to_trimesh().export(f"{filename}.obj")
 
     def from_xyz_conn(
-        xyz: np.ndarray, conn: np.ndarray, fromStartIdx: int = 0, toStartIdx: int = 1
+        xyz: np.ndarray, conn: np.ndarray, from_start_idx: int = 0, to_start_idx: int = 1
     ):
         if np.issubdtype(xyz.dtype, np.integer):
             xyz = np.array(xyz, dtype=float)
@@ -95,45 +95,45 @@ class TriSurface:
 
         pimin = np.min(conn)
         pimax = np.max(conn)
-        if pimin < fromStartIdx or pimax > fromStartIdx + xyz.shape[0]:
+        if pimin < from_start_idx or pimax > from_start_idx + xyz.shape[0]:
             raise ValueError(
-                f"Referred to a point out of index: xyz defines indexes [{fromStartIdx}, {fromStartIdx + xyz.shape[0] - 1}], but referred range is [{pimin}, {pimax}]"
+                f"Referred to a point out of index: xyz defines indexes [{from_start_idx}, {from_start_idx + xyz.shape[0] - 1}], but referred range is [{pimin}, {pimax}]"
             )
 
-        conn += toStartIdx - fromStartIdx
+        conn += to_start_idx - from_start_idx
 
         return TriSurface(
-            xyz=Dataset2D(xyz, startIdx=toStartIdx),
-            conn=Dataset2D(conn, startIdx=toStartIdx),
+            xyz=Dataset2D(xyz, start_idx=to_start_idx),
+            conn=Dataset2D(conn, start_idx=to_start_idx),
         )
 
     @classmethod
-    def from_stl(cls, path, startIdx=1):
-        return cls.from_file(path, startIdx=startIdx)
+    def from_stl(cls, path, start_idx=1):
+        return cls.from_file(path, start_idx=start_idx)
 
     @classmethod
-    def from_obj(cls, path, startIdx=1):
-        return cls.from_file(path, startIdx=startIdx)
+    def from_obj(cls, path, start_idx=1):
+        return cls.from_file(path, start_idx=start_idx)
 
     @classmethod
-    def from_file(cls, path, startIdx=1):
+    def from_file(cls, path, start_idx=1):
         mesh = trimesh.load(path)
         mesh.merge_vertices()
         return TriSurface(
-            Dataset2D(mesh.vertices, startIdx=startIdx),
-            Dataset2D(mesh.faces + startIdx, startIdx=startIdx),
+            Dataset2D(mesh.vertices, start_idx=start_idx),
+            Dataset2D(mesh.faces + start_idx, start_idx=start_idx),
         )
 
-    def from_npz(path, fromStartIdx=0, toStartIdx=1):
+    def from_npz(path, from_start_idx=0, to_start_idx=1):
         data = np.load(path)
         return TriSurface.from_xyz_conn(
-            data["xyz"], data["conn"], fromStartIdx, toStartIdx
+            data["xyz"], data["conn"], from_start_idx, to_start_idx
         )
 
     def from_unstruc(surf):
         return TriSurface.from_xyz_conn(
             surf.xyz.value.arr,
             surf.conn.value.arr,
-            surf.xyz.value.startidx,
-            surf.xyz.value.startidx,
+            surf.xyz.value.start_idx,
+            surf.xyz.value.start_idx,
         )

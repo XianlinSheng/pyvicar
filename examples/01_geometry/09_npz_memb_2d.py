@@ -5,17 +5,17 @@ import numpy as np
 # 9. npz memb
 # this script generate the case file for a flow past 2D plane membrane from npz coord array at Re=200
 
-pyvicar.assert_api_version("1.0.2", "3.0.0")  # append_npz_membrane_2d is added in 1.0.2
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 # note: 2D clean dz
 dx = d / 50
-T = d / U
-Umax = 2 * U
+time_scale = d / velocity
+max_velocity = 2 * velocity
 alpha = 5
 alpha_rad = np.radians(alpha)
 
@@ -43,22 +43,22 @@ body, surf, om2e = c.append_npz_membrane_2d("tut_npz_plane.npz", gm.center)
 # specify cycled=True if it is closed, and for a closed membrane no new om2edge item will be created
 # the 3rd return object here will be None
 
-c.set_inlet("x1", [U, 0, 0])
+c.set_inlet("x1", [velocity, 0, 0])
 
-c.set_re(re, U=U, L=d)
+c.set_re(re, velocity=velocity, length=d)
 
 # note: 2D poisson tol
 c.set_tstep(
-    U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=False, divu_tol=1e-4
+    velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False, divu_tol=1e-4
 )
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
 # note: 2D upwind
-c.input.hybridization.upwindWeight = 0.1
+c.input.hybridization.upwind_weight = 0.1
 
 # note: 2D poisson iter
-c.input.poisson.itermaxPoisson = 3000
+c.input.poisson.itermax = 3000
 
 c.job.account = "account"
 c.job.partition = "partition"
@@ -69,13 +69,13 @@ c.write()
 
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 

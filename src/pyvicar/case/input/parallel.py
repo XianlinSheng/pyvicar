@@ -1,20 +1,13 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV2Formatter
+from pyvicar._format import Kv2Formatter
 
 
-class ParallelConfiguration(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV2Formatter(f)
-
-        self._children.npx = Field("npx", 4, "n processes in x")
-        self._children.npy = Field("npy", 4, "n processes in y")
-
-        self._children.ngl = Field("ngl", 2, "ghost layer thickness")
-
-        self._finalize_init()
+class ParallelConfiguration(ConfiguredGroup, Writable):
+    formatter = Kv2Formatter
+    npx = DefField(4, description="n processes in x")
+    npy = DefField(4, description="n processes in y")
+    ngl = DefField(2, description="ghost layer thickness")
 
     def write(self):
         self._formatter += self._children.npx

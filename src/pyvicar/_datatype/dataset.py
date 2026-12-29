@@ -1,9 +1,9 @@
 class Dataset2D:
     _frozen = False
 
-    def __init__(self, arr, startIdx=1):
+    def __init__(self, arr, start_idx=1):
         self.arr = arr
-        self._startidx = startIdx
+        self._start_idx = start_idx
 
         self._frozen = True
 
@@ -21,17 +21,17 @@ class Dataset2D:
         self._arr = newarr
 
     @property
-    def startidx(self):
-        return self._startidx
+    def start_idx(self):
+        return self._start_idx
 
-    @startidx.setter
-    def startidx(self, value):
+    @start_idx.setter
+    def start_idx(self, value):
         if not isinstance(value, int):
             raise TypeError(f"Expected int for start index, but encountered {value}")
-        self._startidx = value
+        self._start_idx = value
 
     def copy(self):
-        return Dataset2D(self._arr.copy(), self._startidx)
+        return Dataset2D(self._arr.copy(), self._start_idx)
 
     def _offset_ij(self, ij):
         if not isinstance(ij, tuple) and len(ij) == 2:
@@ -43,24 +43,24 @@ class Dataset2D:
             stop = i.stop
             step = i.step
             if not start is None:
-                start -= self._startidx
+                start -= self._start_idx
             if not stop is None:
-                stop -= self._startidx
+                stop -= self._start_idx
             i = slice(start, stop, step)
         else:
-            i = i - self._startidx
+            i = i - self._start_idx
 
         if isinstance(j, slice):
             start = j.start
             stop = j.stop
             step = j.step
             if not start is None:
-                start -= self._startidx
+                start -= self._start_idx
             if not stop is None:
-                stop -= self._startidx
+                stop -= self._start_idx
             j = slice(start, stop, step)
         else:
-            j = j - self._startidx
+            j = j - self._start_idx
 
         return i, j
 

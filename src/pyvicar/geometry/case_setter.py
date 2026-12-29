@@ -18,34 +18,34 @@ sys.modules[__name__ + ".common"] = sys.modules[__name__]
 
 # pass mesh=None if no surf data is needed (no example for solid, but possible for the memb below)
 def append_solid(case, mesh=None):
-    case.input.ib.iib = True
+    case.input.ib.i_ib = True
 
     if mesh is None:
-        nPoint = 0
-        nElem = 0
+        n_points = 0
+        n_elements = 0
     else:
-        nPoint = mesh.xyz.shape[0]
-        nElem = mesh.conn.shape[0]
+        n_points = mesh.xyz.shape[0]
+        n_elements = mesh.conn.shape[0]
 
-    nmemb = case.canonicalBody.nBodyMembrane.value
+    nmemb = case.canonical_body.n_body_membrane.value
     if nmemb > 0:
         raise RuntimeError(
             f"Solid needs to be placed before all membranes, got existing {nmemb} membrane(s) already"
         )
 
-    case.canonicalBody.nBody = case.canonicalBody.nBody.value + 1
-    case.canonicalBody.nBodySolid = case.canonicalBody.nBodySolid.value + 1
-    body = case.canonicalBody.bodies.appendnew()
-    body.general.bodyType = "unstruc"
-    body.general.nPoint = nPoint
-    body.general.nElem = nElem
+    case.canonical_body.n_body = case.canonical_body.n_body.value + 1
+    case.canonical_body.n_body_solid = case.canonical_body.n_body_solid.value + 1
+    body = case.canonical_body.bodies.append_new()
+    body.general.body_type = "unstruc"
+    body.general.n_points = n_points
+    body.general.n_elements = n_elements
 
-    if not case.unstrucSurface:
-        case.unstrucSurface.enable()
+    if not case.unstruc_surface:
+        case.unstruc_surface.enable()
 
-    surf = case.unstrucSurface.surfaces.appendnew()
-    surf.nPoint = nPoint
-    surf.nElem = nElem
+    surf = case.unstruc_surface.surfaces.append_new()
+    surf.n_points = n_points
+    surf.n_elements = n_elements
     if mesh is not None:
         surf.xyz = mesh.xyz
         surf.conn = mesh.conn
@@ -62,36 +62,36 @@ def append_solid_2d(case, curv, cycled=True):
     mesh = Spanned2DCurve.from_2d_xy(curv, nz, dz, cycled=cycled)
 
     body, surf = append_solid(case, mesh)
-    body.general.bodyDim = 2
+    body.general.body_dim = 2
 
     return body, surf
 
 
 # pass mesh=None if no surf data is needed, like IB2 type membrane
 def append_membrane(case, mesh=None, closed=False):
-    case.input.ib.iib = True
+    case.input.ib.i_ib = True
 
     if mesh is None:
-        nPoint = 0
-        nElem = 0
+        n_points = 0
+        n_elements = 0
     else:
-        nPoint = mesh.xyz.shape[0]
-        nElem = mesh.conn.shape[0]
+        n_points = mesh.xyz.shape[0]
+        n_elements = mesh.conn.shape[0]
 
-    case.canonicalBody.nBody = case.canonicalBody.nBody.value + 1
-    case.canonicalBody.nBodyMembrane = case.canonicalBody.nBodyMembrane.value + 1
-    body = case.canonicalBody.bodies.appendnew()
-    body.general.bodyType = "unstruc"
-    body.general.membraneType = "closed" if closed else "open"
-    body.general.nPoint = nPoint
-    body.general.nElem = nElem
+    case.canonical_body.n_body = case.canonical_body.n_body.value + 1
+    case.canonical_body.n_body_membrane = case.canonical_body.n_body_membrane.value + 1
+    body = case.canonical_body.bodies.append_new()
+    body.general.body_type = "unstruc"
+    body.general.membrane_type = "closed" if closed else "open"
+    body.general.n_points = n_points
+    body.general.n_elements = n_elements
 
-    if not case.unstrucSurface:
-        case.unstrucSurface.enable()
+    if not case.unstruc_surface:
+        case.unstruc_surface.enable()
 
-    surf = case.unstrucSurface.surfaces.appendnew()
-    surf.nPoint = nPoint
-    surf.nElem = nElem
+    surf = case.unstruc_surface.surfaces.append_new()
+    surf.n_points = n_points
+    surf.n_elements = n_elements
     if mesh is not None:
         surf.xyz = mesh.xyz
         surf.conn = mesh.conn
@@ -108,19 +108,19 @@ def append_membrane_2d(case, curv, cycled=False):
     mesh = Spanned2DCurve.from_2d_xy(curv, nz, dz, cycled=cycled)
 
     body, surf = append_membrane(case, mesh, closed=cycled)
-    body.general.bodyDim = 2
+    body.general.body_dim = 2
 
     if not cycled:
         if not case.om2edge:
             case.om2edge.enable()
 
-        om2e = case.om2edge.om2s.appendnew()
-        om2e.nEdgePoint = nz * 2
+        om2e = case.om2edge.om2s.append_new()
+        om2e.n_edge_point = nz * 2
         iz = np.arange(nz)
-        ns = mesh.n2dpoint
+        ns = mesh.n_points_2d
         idx1 = iz * ns
         idx2 = (iz + 1) * ns - 1
-        om2e.edgePoints = np.stack([idx1, idx2]).T.reshape((nz * 2, 1)) + 1
+        om2e.edge_points = np.stack([idx1, idx2]).T.reshape((nz * 2, 1)) + 1
 
         return body, surf, om2e
     else:

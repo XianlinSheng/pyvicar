@@ -2,7 +2,7 @@ import pyvicar.tools.log as log
 import pyvicar.tools.mpi as mpi
 import pyvicar.tools.post.dump.labels as lb
 from pyvicar._format import Table
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from pyvicar.tools.post.dump.preprocesses.conversions import resolution_to_size
 from .basics import (
     ObjPath,
@@ -20,7 +20,7 @@ import pyvista as pv
 class Plot(PostJob):
     def __init__(self, case, *configs, **kwargs):
         for config in configs:
-            args.add_default(
+            Args.add_default(
                 config,
                 {
                     "mesh": ObjPath("read", "fields"),
@@ -34,7 +34,7 @@ class Plot(PostJob):
             )
         self.case = case
         self.configs = configs
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "add_axes": True,
@@ -76,7 +76,7 @@ class Plot(PostJob):
                             comp = vec[:, 2]
                         case lb.VecComp.MAG:
                             comp = np.linalg.norm(vec, axis=1)
-                    comp_name = field.fullname()
+                    comp_name = field.full_name()
                     mesh[comp_name] = comp
 
             out = {"is_empty": True}
@@ -126,7 +126,7 @@ class SaveCaseAnim(PostJob):
     def __init__(self, case, out_name, **kwargs):
         self.case = case
         self.out_name = out_name
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "create_video": True,
@@ -180,7 +180,7 @@ class Matplotlib(PostJob):
         self.case = case
         self.out_name = out_name
         self.plot_f = plot_f
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "create_video": True,
@@ -234,7 +234,7 @@ class Snapshot(PostJob):
         self.case = case
         self.anim = anim
         self.probe = probe
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "suffix_f": lambda probedict: f"_{probedict['label']}",

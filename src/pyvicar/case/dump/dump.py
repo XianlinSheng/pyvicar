@@ -1,7 +1,7 @@
 from pyvicar._tree import Group
 from pyvicar.file import Readable
-from .vtk import VTMList, VTKList, VTRList
-from .cgns import CGNSList
+from .vtk import VtmList, VtkList, VtrList
+from .cgns import CgnsList
 from .marker import MarkerList
 
 
@@ -11,10 +11,10 @@ class Dump(Group, Readable):
         Readable.__init__(self)
         self._case = case
 
-        self._children.vtm = VTMList(case)
-        self._children.vtk = VTKList(case)
-        self._children.vtr = VTRList(case)
-        self._children.cgns = CGNSList(case)
+        self._children.vtm = VtmList(case)
+        self._children.vtk = VtkList(case)
+        self._children.vtr = VtrList(case)
+        self._children.cgns = CgnsList(case)
         self._children.marker = MarkerList(case)
 
         self._finalize_init()

@@ -1,0 +1,22 @@
+1       1       0                                       n_body  n_body_solid    n_body_membrane 
+
+4       3       0       1               |-general       body_type[4: unstruc]   body_dim        motion_type[0: stationary, 1: forced, 2: flow_induced, 3: prescribed, 14: ib2]  membrane_type[1: open, 2: closed, 3: diff]      
+0                                        |-             wall_type[0: noslip_nonporous, 1: slip_porous]  
+2562    5120                             |-             n_points        n_elements      
+0.0     0.0     0.0                     |-position      radiusx radiusy radiusz 
+0.0     0.0     0.0                      |-             centx   centy   centz   
+0.0                                      |-             alpha   
+0.0     0.0     0.0                     |-motion        vx_cent_trans   vy_cent_trans   vz_cent_trans   
+0.0     0.0     0.0                      |-             ampx    ampy    ampz    
+0.0     0.0     0.0                      |-             freqx   freqy   freqz   
+0.0     0.0     0.0                      |-             angvx   angvy   angvz   
+0.0                                      |-             phase   
+0.0     0.0     0.0                      |-             ampangx ampangy ampangz 
+0.0     0.0     0.0                      |-             freqangx        freqangy        freqangz        
+0       0                               |-porous        m_min_wall_velocity     m_max_wall_velocity     
+0.0     0.0     0.0                      |-             amp_vel_x       amp_vel_y       amp_vel_z       
+0.0     0.0     0.0                      |-             freq_vel_x      freq_vel_y      freq_vel_z      
+0.0     0.0     0.0                      |-             phase_vel_x     phase_vel_y     phase_vel_z     
+1.0     100.0                           |-material      density_fluid   density_solid   
+0.0     0.0     0.0                     |-restr_force   xcent_const_r   ycent_const_r   zcent_const_r   
+

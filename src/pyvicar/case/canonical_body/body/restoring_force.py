@@ -1,24 +1,18 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
+from pyvicar._format import Kv1Formatter
 
 
-class RestoringForce(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        self._children.xcentConstR = Field("xcentConstR", 0.0)
-        self._children.ycentConstR = Field("ycentConstR", 0.0)
-        self._children.zcentConstR = Field("zcentConstR", 0.0)
-
-        self._finalize_init()
+class RestoringForce(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    xcent_const_r = DefField(0.0)
+    ycent_const_r = DefField(0.0)
+    zcent_const_r = DefField(0.0)
 
     def write(self):
-        self._formatter += self._children.xcentConstR
-        self._formatter += self._children.ycentConstR
-        self._formatter += self._children.zcentConstR
-        self._formatter.splittext = "|-restrForce"
+        self._formatter += self._children.xcent_const_r
+        self._formatter += self._children.ycent_const_r
+        self._formatter += self._children.zcent_const_r
+        self._formatter.splittext = "|-restr_force"
         self._formatter.write()
         self._formatter.splittext = " |-"

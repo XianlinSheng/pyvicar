@@ -26,7 +26,7 @@ class Struct(Iterable):
     def items(self):
         return vars(self).items()
 
-    def deffield(self, k, v):
+    def def_field(self, k, v):
         setattr(self, k, Field(k, v))
 
 
@@ -39,47 +39,28 @@ class Group(Container):
         self._children = Struct()  # all kv pairs storage
 
     def _finalize_init(self):
-        # expose public interface for items stored in _children
-        for k, v in self._children:
-
-            def make_group_property(k):
-                def getter(self):
-                    return getattr(self._children, k)
-
-                def setter(self, value):
-                    raise AttributeError(
-                        f"Name {k} is a Group/List/Dict, not a settable Field"
-                    )
-
-                return property(getter, setter)
-
-            def make_field_property(k):
-                def getter(self):
-                    return getattr(self._children, k)
-
-                def setter(self, value):
-                    getattr(self._children, k).value = value
-
-                return property(getter, setter)
-
-            match v:
-                case Container():
-                    setattr(self.__class__, k, make_group_property(k))
-                case Field():
-                    setattr(self.__class__, k, make_field_property(k))
-                case _:
-                    raise TypeError(
-                        f'The children of a Group can either be another Container(Group/List/Dict) or a Field, but encountered "{k}": {v}'
-                    )
-
-        # freeze structure, no new attr is allowed to be created anymore
+        # Dynamic collections (restart packs, reports) belong to this instance.
+        for name, value in self._children:
+            if not isinstance(value, (Container, Field)):
+                raise TypeError(f"Invalid child {name!r}: {value!r}")
         self._frozen = True
 
+    def __getattr__(self, name):
+        children = vars(self).get("_children")
+        if children is not None and name in vars(children):
+            return vars(children)[name]
+        raise AttributeError(f"{type(self).__name__} has no attribute {name!r}")
+
     def __setattr__(self, key, value):
-        if self._frozen and not hasattr(self, key):
-            raise AttributeError(
-                f'Name "{key}" not found. Group is a static directory, dynamic creation not allowed. Existing children:\n{self.keys()}'
-            )
+        if self._frozen:
+            if key in vars(self._children) and not hasattr(type(self), key):
+                target = vars(self._children)[key]
+                if not isinstance(target, Field):
+                    raise AttributeError(f"Cannot replace child {key!r}")
+                target.value = value
+                return
+            if not hasattr(self, key):
+                raise AttributeError(f"Unknown attribute {key!r}. Children: {self.keys()}")
         object.__setattr__(self, key, value)
 
     def keys(self):
@@ -102,17 +83,17 @@ class List(MutableSequence, Container):
     def __init__(self):
         Container.__init__(self)
         self._childrenlist = []
-        self._startidx = 1
+        self._start_idx = 1
 
     @property
-    def startidx(self):
-        return self._startidx
+    def start_idx(self):
+        return self._start_idx
 
-    @startidx.setter
-    def startidx(self, value):
+    @start_idx.setter
+    def start_idx(self, value):
         if not isinstance(value, int):
             raise TypeError(f"Expected int for start index, but encountered {value}")
-        self._startidx = value
+        self._start_idx = value
 
     # can be overriden to suit specific needs upper level
     def _elemcheck(self, new):
@@ -127,12 +108,12 @@ class List(MutableSequence, Container):
             stop = i.stop
             step = i.step
             if not start is None:
-                start -= self._startidx
+                start -= self._start_idx
             if not stop is None:
-                stop -= self._startidx
+                stop -= self._start_idx
             i = slice(start, stop, step)
         else:
-            i = i - self._startidx
+            i = i - self._start_idx
 
         return i
 
@@ -155,7 +136,7 @@ class List(MutableSequence, Container):
 
     def insert(self, index, value):
         self._elemcheck(value)
-        self._childrenlist.insert(index - self._startidx, value)
+        self._childrenlist.insert(index - self._start_idx, value)
 
     def append(self, value):
         self._elemcheck(value)
@@ -176,7 +157,7 @@ class List(MutableSequence, Container):
         return f"List({repr(self._childrenlist)})"
 
     def mpi_dispatch(self):
-        return mpi.dispatch_sequence(self, self._startidx)
+        return mpi.dispatch_sequence(self, self._start_idx)
 
 
 # Dict contains dynamic children that can be accessed as a dict

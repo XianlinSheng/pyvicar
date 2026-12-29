@@ -1,4 +1,4 @@
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import ObjPath, FullStatus, PostJob
 import numpy as np
 import pyvista as pv
@@ -9,7 +9,7 @@ import pyvista as pv
 class Translate(PostJob):
     def __init__(self, xyz, **kwargs):
         self.xyz = xyz
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "bodies"),
@@ -47,7 +47,7 @@ class Reflect(PostJob):
     def __init__(self, xyz, normal, **kwargs):
         self.xyz = xyz
         self.normal = normal
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "bodies"),
@@ -88,7 +88,7 @@ class Rotate(PostJob):
         self.xyz = xyz
         self.axis = axis
         self.deg = deg
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "bodies"),
@@ -131,7 +131,7 @@ class Cube(PostJob):
     def __init__(self, xyz_path, a_path, **kwargs):
         self.xyz_path = xyz_path
         self.a_path = a_path
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "out_name": "cube",
@@ -165,7 +165,7 @@ class Cube(PostJob):
 class Curve(PostJob):
     def __init__(self, xyzs_path, **kwargs):
         self.xyzs_path = xyzs_path
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "out_name": "curves",

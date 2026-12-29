@@ -54,15 +54,11 @@ class ObjPath:
         self.tup = tuple(paths)
 
     @property
-    def jobname(self):
+    def job_name(self):
         return self.tup[0]
 
     @property
-    def objname(self):
-        return self.tup[1]
-
-    @property
-    def objname(self):
+    def obj_name(self):
         return self.tup[1]
 
     def __getitem__(self, key):
@@ -128,7 +124,7 @@ class Status:
                 )
         else:
             raise TypeError(
-                f"Expected a str for job_name or an ObjPath|tuple(jobname, objname, subobjnames...) as quick access of [jobname][objname][...], got {type(job_name)} '{job_name}'"
+                f"Expected a str for job_name or an ObjPath|tuple(job_name, obj_name, sub_obj_names...) as quick access of [job_name][obj_name][...], got {type(job_name)} '{job_name}'"
             )
 
     def __setitem__(self, job_name: str | ObjPath, v):
@@ -162,7 +158,7 @@ class Status:
                 )
         else:
             raise TypeError(
-                f"Expected st[str] = dict or st[ObjPath|tuple] (eqv) st[ObjPath.jobname][ObjPath.objname][...] = v, got st[{type(job_name)}'{job_name}'] = {type(v)}'{v}'"
+                f"Expected st[str] = dict or st[ObjPath|tuple] (eqv) st[ObjPath.job_name][ObjPath.obj_name][...] = v, got st[{type(job_name)}'{job_name}'] = {type(v)}'{v}'"
             )
 
     def __getattr__(self, job_name: str):

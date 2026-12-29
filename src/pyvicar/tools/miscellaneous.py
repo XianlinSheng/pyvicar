@@ -14,7 +14,7 @@ def split_into_n(total, n):
     return nelems
 
 
-class args:
+class Args:
     # recursive: if an item is a subdict, add default values to it from its counterpart in default dict
     @staticmethod
     def add_default(new, default, recursive=False, inplace=True, throw_unused=False):
@@ -28,7 +28,7 @@ class args:
                     raise Exception(
                         f"add_default recursive is specified, but for the key {k} the specified subdict {subdict} expects also a subdict for default dict, but encountered {default[k]}"
                     )
-                new[k] = args.add_default(subdict, default[k], recursive=True)
+                new[k] = Args.add_default(subdict, default[k], recursive=True)
 
         if throw_unused:
             unknown = new.keys() - default.keys()

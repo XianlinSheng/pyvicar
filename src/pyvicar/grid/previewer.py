@@ -7,7 +7,7 @@ from pyvicar._format import Table
 
 
 def get_grid(c, dir):
-    unif = getattr(c.input.domain, f"{dir}gridUnif")
+    unif = getattr(c.input.domain, f"{dir}grid_unif")
     if unif == "uniform":
         n = getattr(c.input.domain, f"n{dir}").value
         l = getattr(c.input.domain, f"{dir}out").value
@@ -105,24 +105,24 @@ def stat_grid_impl(grid, dim2):
 
 
 def stat_grid(c):
-    stat_grid_impl(Grid.create(c), c.input.domain.nDim == 2)
+    stat_grid_impl(Grid.create(c), c.input.domain.n_dim == 2)
 
 
 def show_grid(c, xyz=[0, 0, 0], full=True):
-    dim2 = c.input.domain.nDim == 2
+    dim2 = c.input.domain.n_dim == 2
     grid = Grid.create(c)
     x, y, z = grid.xyz
     nx, ny, nz = grid.nxyz
     lx, ly, lz = grid.nxyz
-    X, Y, Z = np.meshgrid(x, y, z, indexing="ij")
+    grid_x, grid_y, grid_z = np.meshgrid(x, y, z, indexing="ij")
 
     if dim2 and len(xyz) == 2:
         xyz = [xyz[0], xyz[1], lz / 2]
 
-    if c.unstrucSurface:
+    if c.unstruc_surface:
         meshes = [
-            (surf.xyz.value.startidx, surf.xyz.value.arr, surf.conn.value.arr)
-            for surf in c.unstrucSurface.surfaces
+            (surf.xyz.value.start_idx, surf.xyz.value.arr, surf.conn.value.arr)
+            for surf in c.unstruc_surface.surfaces
         ]
     else:
         meshes = []
@@ -184,9 +184,9 @@ def show_grid(c, xyz=[0, 0, 0], full=True):
         kwargs["rstride"] = 1
         kwargs["cstride"] = 1
 
-    ax.plot_wireframe(X[:, :, 0], Y[:, :, 0], np.full((nx, ny), xyz[2]), **kwargs)
-    ax.plot_wireframe(X[:, 0, :], np.full((nx, nz), xyz[1]), Z[:, 0, :], **kwargs)
-    ax.plot_wireframe(np.full((ny, nz), xyz[0]), Y[0, :, :], Z[0, :, :], **kwargs)
+    ax.plot_wireframe(grid_x[:, :, 0], grid_y[:, :, 0], np.full((nx, ny), xyz[2]), **kwargs)
+    ax.plot_wireframe(grid_x[:, 0, :], np.full((nx, nz), xyz[1]), grid_z[:, 0, :], **kwargs)
+    ax.plot_wireframe(np.full((ny, nz), xyz[0]), grid_y[0, :, :], grid_z[0, :, :], **kwargs)
 
     for mesh in meshes:
         start, xyz, conn = mesh

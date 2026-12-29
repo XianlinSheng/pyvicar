@@ -2,13 +2,13 @@ from abc import ABC, abstractmethod
 from pyvicar._tree import List
 from pyvicar.file import Readable, Series
 from pyvicar._utilities import Optional
-from pyvicar.tools.vtk_test import is_test, SampleVTM, SampleVTK, SampleVTR
+from pyvicar.tools.vtk_test import is_test, SampleVtm, SampleVtk, SampleVtr
 import pyvicar.tools.log as log
 
 # PYVISTA OPTIONALLY INVOLVED
 
 
-class VTKListBase(List, Readable, Optional):
+class VtkListBase(List, Readable, Optional):
     def __init__(self, case):
         List.__init__(self)
         Readable.__init__(self)
@@ -49,9 +49,9 @@ class VTKListBase(List, Readable, Optional):
         )
         for i, file in enumerate(series):
             if not is_test():
-                vtk = cls(file.path, file.idxes[0], i + self._startidx)
+                vtk = cls(file.path, file.idxes[0], i + self._start_idx)
             else:
-                vtk = samplecls(file.path, file.idxes[0], i + self._startidx)
+                vtk = samplecls(file.path, file.idxes[0], i + self._start_idx)
             self._append(vtk)
 
         if series:
@@ -64,18 +64,18 @@ class VTKListBase(List, Readable, Optional):
         pass
 
 
-class VTMList(VTKListBase):
+class VtmList(VtkListBase):
     def __init__(self, case):
-        VTKListBase.__init__(self, case)
+        VtkListBase.__init__(self, case)
 
     def _elemcheck(self, new):
-        if not isinstance(new, (VTM, SampleVTM)):
+        if not isinstance(new, (Vtm, SampleVtm)):
             raise TypeError(
                 f"Expected a VTM object inside VTMList, but encountered {repr(new)}"
             )
 
     def read(self):
-        self._read_impl("vtm", VTM, SampleVTM)
+        self._read_impl("vtm", Vtm, SampleVtm)
 
     def to_vtks(self, **kwargs):
         log.log_host(
@@ -119,39 +119,39 @@ class VTMList(VTKListBase):
         # still the same vtm file, simply modifying sub vtrs it points to, so no read refresh
 
 
-class VTKList(VTKListBase):
+class VtkList(VtkListBase):
     def __init__(self, case):
-        VTKListBase.__init__(self, case)
+        VtkListBase.__init__(self, case)
 
     def _elemcheck(self, new):
-        if not isinstance(new, (VTK, SampleVTK)):
+        if not isinstance(new, (Vtk, SampleVtk)):
             raise TypeError(
                 f"Expected a VTK object inside VTKList, but encountered {repr(new)}"
             )
 
     def read(self):
-        self._read_impl("vtk", VTK, SampleVTK)
+        self._read_impl("vtk", Vtk, SampleVtk)
 
 
-class VTRList(VTKListBase):
+class VtrList(VtkListBase):
     def __init__(self, case):
-        VTKListBase.__init__(self, case)
+        VtkListBase.__init__(self, case)
 
     def _elemcheck(self, new):
-        if not isinstance(new, (VTR, SampleVTR)):
+        if not isinstance(new, (Vtr, SampleVtr)):
             raise TypeError(
                 f"Expected a VTR object inside VTRList, but encountered {repr(new)}"
             )
 
     def read(self):
-        self._read_impl("vtr", VTR, SampleVTR)
+        self._read_impl("vtr", Vtr, SampleVtr)
 
 
-class VTKBase(ABC):
-    def __init__(self, path, tstep, seriesi):
+class VtkBase(ABC):
+    def __init__(self, path, tstep, series_idx):
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     @property
     def path(self):
@@ -162,8 +162,8 @@ class VTKBase(ABC):
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     @abstractmethod
     def to_pyvista(self):
@@ -174,9 +174,9 @@ class VTKBase(ABC):
         pass
 
 
-class VTM(VTKBase):
-    def __init__(self, path, tstep, seriesi):
-        VTKBase.__init__(self, path, tstep, seriesi)
+class Vtm(VtkBase):
+    def __init__(self, path, tstep, series_idx):
+        VtkBase.__init__(self, path, tstep, series_idx)
 
     def to_pyvista(self):
         import pyvista as pv
@@ -189,25 +189,12 @@ class VTM(VTKBase):
         return pv.read(self._path)
 
     def __repr__(self):
-        return f"VTM(tstep = {self._tstep})"
+        return f"Vtm(tstep = {self._tstep})"
 
 
-class VTK(VTKBase):
-    def __init__(self, path, tstep, seriesi):
-        VTKBase.__init__(self, path, tstep, seriesi)
-
-    def to_pyvista(self):
-        import pyvista as pv
-
-        return pv.read(self._path)
-
-    def __repr__(self):
-        return f"VTK(tstep = {self._tstep})"
-
-
-class VTR(VTKBase):
-    def __init__(self, path, tstep, seriesi):
-        VTKBase.__init__(self, path, tstep, seriesi)
+class Vtk(VtkBase):
+    def __init__(self, path, tstep, series_idx):
+        VtkBase.__init__(self, path, tstep, series_idx)
 
     def to_pyvista(self):
         import pyvista as pv
@@ -215,4 +202,17 @@ class VTR(VTKBase):
         return pv.read(self._path)
 
     def __repr__(self):
-        return f"VTR(tstep = {self._tstep})"
+        return f"Vtk(tstep = {self._tstep})"
+
+
+class Vtr(VtkBase):
+    def __init__(self, path, tstep, series_idx):
+        VtkBase.__init__(self, path, tstep, series_idx)
+
+    def to_pyvista(self):
+        import pyvista as pv
+
+        return pv.read(self._path)
+
+    def __repr__(self):
+        return f"Vtr(tstep = {self._tstep})"

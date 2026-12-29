@@ -1,6 +1,6 @@
 import pyvista as pv
 import numpy as np
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 import shutil
 from pathlib import Path
 import pyvicar.tools.mpi as mpi
@@ -126,7 +126,7 @@ def compress_to_vtr(vtms, ijs, keep_vtms=True):
 
 
 def extract_subvtr_paths(vtm):
-    tree = ET.parse(vtm.path)
+    tree = element_tree.parse(vtm.path)
     root = tree.getroot()
 
     vtr_paths = []

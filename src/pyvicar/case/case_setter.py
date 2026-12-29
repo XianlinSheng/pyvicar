@@ -4,8 +4,8 @@ from pyvicar._format import Table
 import pyvicar.tools.log as log
 
 
-def set_inlet(c, inlet, vel):
-    u, v, w = vel
+def set_inlet(c, inlet, velocity):
+    u, v, w = velocity
     bc = getattr(c.input.bc, inlet)
     setattr(bc, f"bc{inlet}", "dirichlet")
     setattr(bc, f"u{inlet}", u)
@@ -20,33 +20,33 @@ def set_inlet(c, inlet, vel):
 def set_scalar_inlet(var, inlet, val):
     setattr(var, f"bc{inlet}", "dirichlet")
     setattr(var, f"tbc{inlet}", val)
-    var.icVal = val
+    var.ic_val = val
 
 
-def set_cfl(c, cfl, U, dx):
-    c.input.timeStep.dt = cfl * dx / U
+def set_cfl(c, cfl, velocity, dx):
+    c.input.time_step.dt = cfl * dx / velocity
 
 
-def set_tdt(c, tdt, T):
-    c.input.timeStep.dt = T / tdt
+def set_tdt(c, tdt, time_scale):
+    c.input.time_step.dt = time_scale / tdt
 
 
-def get_cfl(c, U, dx):
-    return c.input.timeStep.dt.value * U / dx
+def get_cfl(c, velocity, dx):
+    return c.input.time_step.dt.value * velocity / dx
 
 
-# T is the time scale
-# U, dx are max velocity and min dx
-# set the ntStep, dt, nDump, nRestart
+# time_scale is the reference period
+# velocity and dx are the maximum speed and minimum grid spacing
+# set the n_steps, dt, n_dump, n_restart
 # that is most efficient under cfl constraint
-# and the ntStep at a good number, also divisible by number of dumps
+# and the n_steps at a good number, also divisible by number of dumps
 # also set the poisson resmax to nearly dt * resmax ~ 1e-6, in scale of div(U)
 def set_tstep(
     c,
-    U,
+    velocity,
     dx,
-    T,
-    nT=1,
+    time_scale,
+    n_periods=1,
     cfl_max=0.4,
     nsteps_unit=2000,
     nrestart_max=100,
@@ -59,12 +59,12 @@ def set_tstep(
             f"Steps in a unit {nsteps_unit} not divisible by the total number of dumps {ndumps} within the time scale. "
             + f"It is sufficient that steps | dumps if nsteps_unit | dumps. Though not necessary, this is enforced to make sure it works on any case."
         )
-    dt_max = cfl_max * dx / U
+    dt_max = cfl_max * dx / velocity
     unit_dt_max = nsteps_unit * dt_max
-    units = int(np.ceil(T / unit_dt_max))
+    units = int(np.ceil(time_scale / unit_dt_max))
     nsteps = units * nsteps_unit
-    ntstep = nT * nsteps
-    dt = T / nsteps
+    ntstep = n_periods * nsteps
+    dt = time_scale / nsteps
     ndump = nsteps // ndumps
     nrestart = min(ndump, nrestart_max)
 
@@ -78,23 +78,23 @@ def set_tstep(
         ndump = 1
         nrestart = 1
 
-    c.input.timeStep.ntStep = ntstep
-    c.input.timeStep.dt = dt
-    c.input.timeStep.nDump = ndump
-    c.input.timeStep.nRestart = nrestart
-    c.input.poisson.resmaxPoisson = resmax
+    c.input.time_step.n_steps = ntstep
+    c.input.time_step.dt = dt
+    c.input.time_step.n_dump = ndump
+    c.input.time_step.n_restart = nrestart
+    c.input.poisson.resmax = resmax
 
 
-def get_tdt(c, T):
-    return T / c.input.timeStep.dt.value
+def get_tdt(c, time_scale):
+    return time_scale / c.input.time_step.dt.value
 
 
-def get_ndmp(c, T):
-    return T / c.input.timeStep.dt.value / c.input.timeStep.nDump.value
+def get_ndmp(c, time_scale):
+    return time_scale / c.input.time_step.dt.value / c.input.time_step.n_dump.value
 
 
 def get_divu(c):
-    return c.input.poisson.resmaxPoisson.value * c.input.timeStep.dt.value
+    return c.input.poisson.resmax.value * c.input.time_step.dt.value
 
 
 def print_keys(header, name, v, d, keys):
@@ -136,34 +136,34 @@ def stat_tstep(c, cfl=None, tdt=None, ndmp=None):
 
     (
         Table.create()
-        .add(print_keys(header, "CFL", cfl_v, cfl, ["U", "dx"]))
-        .add(print_keys(header, "T/dt", tdt_v, tdt, ["T"]))
-        .add(print_keys(header, "Ndmp", ndmp_v, ndmp, ["T"]))
+        .add(print_keys(header, "CFL", cfl_v, cfl, ["velocity", "dx"]))
+        .add(print_keys(header, "T/dt", tdt_v, tdt, ["time_scale"]))
+        .add(print_keys(header, "Ndmp", ndmp_v, ndmp, ["time_scale"]))
         .add(print_keys(header, "DivU", divu_v, {}, []))
         .format()
         .log()
     )
 
 
-def set_re(c, re, U, L):
-    c.input.timeStep.re = re / (U * L)
+def set_re(c, re, velocity, length):
+    c.input.time_step.re = re / (velocity * length)
 
 
-def get_re(c, U, L):
-    return c.input.timeStep.re.value * U * L
+def get_re(c, velocity, length):
+    return c.input.time_step.re.value * velocity * length
 
 
 # Schlichting turbulent BL skin friction coefficient estimate
-def get_tau(c, U, L):
-    nu_inv = c.input.timeStep.re.value
-    re = nu_inv * U * L
-    Cf = (2 * np.log(re) / np.log(10) - 0.65) ** -2.3
-    return 0.5 * U**2 * Cf
+def get_tau(c, velocity, length):
+    nu_inv = c.input.time_step.re.value
+    re = nu_inv * velocity * length
+    skin_friction = (2 * np.log(re) / np.log(10) - 0.65) ** -2.3
+    return 0.5 * velocity**2 * skin_friction
 
 
 # tau is divided by rho already
 def get_yplus(c, y, tau):
-    nu_inv = c.input.timeStep.re.value
+    nu_inv = c.input.time_step.re.value
     if isinstance(tau, dict):
         tau = get_tau(c, **tau)
     return np.sqrt(tau) * y * nu_inv
@@ -184,7 +184,7 @@ def stat_viscosity(c, re=None, yplus=None):
 
     (
         Table.create()
-        .add(print_keys(header, "Re", re_v, re, ["U", "L"]))
+        .add(print_keys(header, "Re", re_v, re, ["velocity", "length"]))
         .add(print_keys(header, "Y+", yplus_v, yplus, ["y", "tau"]))
         .format()
         .log()
@@ -246,7 +246,7 @@ def set_partition(c, nproc_node=48, ncell_proc=100e3, nnode_max=16, throw_exceed
     set_partition_total(c, nproc)
 
     c.job.enable()
-    c.job.ntasksPerNode = nproc_node
+    c.job.ntasks_per_node = nproc_node
     c.job.nodes = nnode
 
 
@@ -265,7 +265,7 @@ def get_ncell(c):
 
 def get_nnode(c):
     if c.job:
-        return c.job.nodes.value, c.job.ntasksPerNode.value
+        return c.job.nodes.value, c.job.ntasks_per_node.value
     else:
         return None, None
 

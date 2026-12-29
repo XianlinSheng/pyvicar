@@ -6,7 +6,7 @@ from datetime import timedelta
 from pyvicar.tools.miscellaneous import split_into_n
 
 
-class MPIEnvError(RuntimeError):
+class MpiEnvError(RuntimeError):
     def __init__(self, msg):
         self.msg = msg
 
@@ -28,7 +28,7 @@ if any(
 ):
     _is_mpi_env = True
 else:
-    _is_mpi_env = MPIEnvError(
+    _is_mpi_env = MpiEnvError(
         "MPI Env not present, run python using mpirun -np x python script.py"
     )
 
@@ -43,10 +43,9 @@ def check_mpi_env():
 
 
 if _is_mpi_env:
-    from mpi4py import MPI
+    from mpi4py import MPI as _mpi
 
-    _MPI = MPI
-    _comm = MPI.COMM_WORLD
+    _comm = _mpi.COMM_WORLD
     _rank = _comm.Get_rank()
     _size = _comm.Get_size()
     _is_host = _rank == 0
@@ -58,7 +57,7 @@ else:
 
 def wtime():
     if _is_mpi_env:
-        return _MPI.Wtime()
+        return _mpi.Wtime()
     else:
         import time
 
@@ -84,11 +83,11 @@ def barrier():
 
 
 class ParallelMode(Enum):
-    Sync = 0
-    Async = 1
+    sync = 0
+    async_ = 1
 
 
-_parallelmode = ParallelMode.Sync
+_parallel_mode = ParallelMode.sync
 
 
 def comm():
@@ -96,9 +95,9 @@ def comm():
     return _comm
 
 
-def MPI():
+def get_mpi():
     check_mpi_env()
-    return _MPI
+    return _mpi
 
 
 def rank():
@@ -114,53 +113,53 @@ def is_host():
 
 
 def parallel_mode():
-    return _parallelmode
+    return _parallel_mode
 
 
 def set_sync():
-    global _parallelmode
-    _parallelmode = ParallelMode.Sync
+    global _parallel_mode
+    _parallel_mode = ParallelMode.sync
     barrier()
 
 
 def set_async():
-    global _parallelmode
+    global _parallel_mode
     barrier()
-    _parallelmode = ParallelMode.Async
+    _parallel_mode = ParallelMode.async_
 
 
 def is_sync():
-    return _parallelmode == ParallelMode.Sync
+    return _parallel_mode == ParallelMode.sync
 
 
 def is_async():
-    return _parallelmode == ParallelMode.Async
+    return _parallel_mode == ParallelMode.async_
 
 
 def is_synchost_or_async():
     return (
-        _parallelmode == ParallelMode.Sync
+        _parallel_mode == ParallelMode.sync
         and _rank == 0
-        or _parallelmode == ParallelMode.Async
+        or _parallel_mode == ParallelMode.async_
     )
 
 
 def barrier_or_async():
-    if _parallelmode == ParallelMode.Sync:
+    if _parallel_mode == ParallelMode.sync:
         barrier()
 
 
-def dispatch_sequence(listobj: Sequence, startidx=0):
+def dispatch_sequence(list_obj: Sequence, start_idx=0):
     # calculate the elements and dispatch views to each processor
     if _rank == 0:
-        nelems = split_into_n(len(listobj), _size)
+        nelems = split_into_n(len(list_obj), _size)
         # reverse is used to relieve proc 0
         nelems.reverse()
 
         views = []
-        ptr = startidx
+        ptr = start_idx
         for nelem in nelems:
-            view = MPIView(ptr, ptr + nelem, startidx)
+            view = MpiView(ptr, ptr + nelem, start_idx)
             views.append(view)
             ptr += nelem
 
@@ -168,34 +167,34 @@ def dispatch_sequence(listobj: Sequence, startidx=0):
         for i in range(_size):
             if i == 0:
                 view = views[0]
-                view.set_parent(listobj)
+                view.set_parent(list_obj)
             else:
                 _comm.send(views[i], dest=i, tag=i)
     else:
         view = _comm.recv(source=0, tag=_rank)
-        view.set_parent(listobj)
+        view.set_parent(list_obj)
 
     return view
 
 
 # dispatch an Iterable, first create indexed list as its parent
-def dispatch(listobj: Iterable):
-    # refer to a list, so startidx must = 0
-    return dispatch_sequence(list(listobj), 0)
+def dispatch(list_obj: Iterable):
+    # refer to a list, so start_idx must = 0
+    return dispatch_sequence(list(list_obj), 0)
 
 
 def prod_and_dispatch(*args):
     return dispatch(product(*args))
 
 
-class MPIView(Iterable):
+class MpiView(Iterable):
     # start stop are based on VTKList offsetted index
-    def __init__(self, start, stop, startidx=1):
+    def __init__(self, start, stop, start_idx=1):
         self._parent = None
         self._start = start
         self._stop = stop
         self._nframe = stop - start
-        self._startidx = startidx
+        self._start_idx = start_idx
 
     @property
     def parent(self):
@@ -214,8 +213,8 @@ class MPIView(Iterable):
         return self._nframe
 
     @property
-    def startidx(self):
-        return self._startidx
+    def start_idx(self):
+        return self._start_idx
 
     def set_parent(self, parent):
         self._parent = parent
@@ -224,7 +223,7 @@ class MPIView(Iterable):
         return iter(self._parent[self._start : self._stop])
 
     def __repr__(self):
-        return f"MPIView({self._parent.__class__.__name__}[{self._start} : {self._stop}] @ Proc {_rank})"
+        return f"MpiView({self._parent.__class__.__name__}[{self._start} : {self._stop}] @ Proc {_rank})"
 
 
 def elapsed_time():

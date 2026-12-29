@@ -1,22 +1,16 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV2Formatter
+from pyvicar._format import Kv2Formatter
 
 
-class AdvectionDiffusionSolver(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV2Formatter(f)
-
-        self._children.itermax = Field("itermax", 1000)
-        self._children.resmax = Field("resmax", 1e-10)
-        self._children.omegaAdv = Field("omegaAdv", 1.0)
-
-        self._finalize_init()
+class AdvectionDiffusionSolver(ConfiguredGroup, Writable):
+    formatter = Kv2Formatter
+    itermax = DefField(1000)
+    resmax = DefField(1e-10)
+    omega_adv = DefField(1.0)
 
     def write(self):
         self._formatter += self._children.itermax
         self._formatter += self._children.resmax
-        self._formatter += self._children.omegaAdv
+        self._formatter += self._children.omega_adv
         self._formatter.write()

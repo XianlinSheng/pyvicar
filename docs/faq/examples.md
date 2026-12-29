@@ -1,6 +1,8 @@
 # Examples FAQ
 
 
+For solver add-on authors, [05_addons](../../examples/05_addons/README.md) demonstrates Common and GPU YAML profiles in temporary installations.
+
 ## How do I find the best example to start with?
 
 Examples are grouped in [examples](#examples/) folder. 
@@ -225,7 +227,7 @@ The path is the solver install path that should contain:
 `lib/pyvicar_addons` for these configs, `bin/ViCar3D` the executable,
 `etc/modulefiles` that handles solver environment when executing it.
 
-Then these examples will come with the parameter calculations like setting variable `U` and `dx`.
+Then these examples will come with the parameter calculations like setting variable `velocity` and `dx`.
 `02_motion` examples have more variables to define the motion.
 
 The start of setting a case folder is making a `Case` object.
@@ -237,9 +239,9 @@ Then comes the common settings on grid, geometry, BC, Re number, time stepping, 
 ```python
 gm = c.create_grid(l0=d, dx=dx)
 body, surf = c.append_sphere(d / 2, dx, gm.center)
-c.set_inlet("x1", [U, 0, 0])
-c.set_re(re, U=U, L=d)  # U and L are needed since solver uses 1/nu
-c.set_tstep(U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=False)
+c.set_inlet("x1", [velocity, 0, 0])
+c.set_re(re, velocity=velocity, length=d)  # velocity and length are needed since solver uses 1/nu
+c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False)
 c.set_partition(nproc_node=16, nnode_max=1)
 ```
 See [functions](functions.md) or examples for detail usages.
@@ -256,13 +258,13 @@ c.write()
 # c.show_grid(gm.center)
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 # c.bash()

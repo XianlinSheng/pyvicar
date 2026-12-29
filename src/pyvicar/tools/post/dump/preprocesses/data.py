@@ -2,7 +2,7 @@ import numpy as np
 import pyvista as pv
 from collections.abc import Iterable
 import pyvicar.tools.post.dump.labels as lb
-from pyvicar.tools.collections import struct
+from pyvicar.tools.collections import Struct
 
 # PYVISTA REQUIRED
 
@@ -13,7 +13,7 @@ def prep_field(mesh, field):
             mesh.rename_array(field.orig, field.name)
         case lb.FieldComputeScalar():
             mesh[field.name] = field.f(*[mesh[name] for name in field.src])
-        case lb.FieldVectorVORFromVEL():
+        case lb.FieldVectorVorFromVel():
             # combine partitions otherwise vorticity is incorrect at partition boundary
             if isinstance(mesh, pv.MultiBlock):
                 mesh = mesh.combine().clean(tolerance=1e-12)
@@ -23,15 +23,15 @@ def prep_field(mesh, field):
     if isinstance(field, lb.FieldVector):
         vec = mesh[field.name]
         match field.component:
-            case lb.VecComp.X:
+            case lb.VecComp.x:
                 comp = vec[:, 0]
-            case lb.VecComp.Y:
+            case lb.VecComp.y:
                 comp = vec[:, 1]
-            case lb.VecComp.Z:
+            case lb.VecComp.z:
                 comp = vec[:, 2]
-            case lb.VecComp.MAG:
+            case lb.VecComp.mag:
                 comp = np.linalg.norm(vec, axis=1)
-        comp_name = field.fullname()
+        comp_name = field.full_name()
         mesh[comp_name] = comp
 
     return mesh
@@ -90,7 +90,7 @@ def check_or_broadcast(names, inputs):
     return inputs
 
 
-class Style(struct):
+class Style(Struct):
     pass
 
 

@@ -1,89 +1,32 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
-from pyvicar.tools.miscellaneous import args
+from pyvicar._format import Kv1Formatter
 
 
-class General(Group, Writable):
-    def __init__(self, f, config):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        config = args.add_default(
-            config,
-            {
-                "body_types": {
-                    "default": "unstruc",
-                    "vmap": {
-                        "unstruc": 4,
-                    },
-                },
-                "motion_types": {
-                    "default": "stationary",
-                    "vmap": {
-                        "stationary": 0,
-                        "forced": 1,
-                        "flow_induced": 2,
-                        "prescribed": 3,
-                    },
-                },
-                "membrane_types": {
-                    "default": "open",
-                    "vmap": {"open": 1, "closed": 2, "diff": 3},
-                },
-                "wall_types": {
-                    "default": "noslip_nonporous",
-                    "vmap": {"noslip_nonporous": 0, "slip_porous": 1},
-                },
-            },
-            recursive=True,
-        )
-
-        self._children.bodyType = Field(
-            "bodyType",
-            config["body_types"]["default"],
-            "",
-            config["body_types"]["vmap"],
-        )
-        self._children.bodyDim = Field("bodyDim", 3)
-        self._children.motionType = Field(
-            "motionType",
-            config["motion_types"]["default"],
-            "",
-            config["motion_types"]["vmap"],
-        )
-        self._children.membraneType = Field(
-            "membraneType",
-            config["membrane_types"]["default"],
-            "",
-            config["membrane_types"]["vmap"],
-        )
-
-        self._children.wallType = Field(
-            "wallType",
-            config["wall_types"]["default"],
-            "",
-            config["wall_types"]["vmap"],
-        )
-
-        self._children.nPoint = Field("nPoint", 0)
-        self._children.nElem = Field("nElem", 0)
-
-        self._finalize_init()
+class General(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    body_type = DefField("unstruc", {"unstruc": 4})
+    body_dim = DefField(3)
+    motion_type = DefField(
+        "stationary", {"stationary": 0, "forced": 1, "flow_induced": 2, "prescribed": 3}
+    )
+    membrane_type = DefField("open", {"open": 1, "closed": 2, "diff": 3})
+    wall_type = DefField("noslip_nonporous", {"noslip_nonporous": 0, "slip_porous": 1})
+    n_points = DefField(0)
+    n_elements = DefField(0)
 
     def write(self):
-        self._formatter += self._children.bodyType
-        self._formatter += self._children.bodyDim
-        self._formatter += self._children.motionType
-        self._formatter += self._children.membraneType
+        self._formatter += self._children.body_type
+        self._formatter += self._children.body_dim
+        self._formatter += self._children.motion_type
+        self._formatter += self._children.membrane_type
         self._formatter.splittext = "|-general"
         self._formatter.write()
         self._formatter.splittext = " |-"
 
-        self._formatter += self._children.wallType
+        self._formatter += self._children.wall_type
         self._formatter.write()
 
-        self._formatter += self._children.nPoint
-        self._formatter += self._children.nElem
+        self._formatter += self._children.n_points
+        self._formatter += self._children.n_elements
         self._formatter.write()

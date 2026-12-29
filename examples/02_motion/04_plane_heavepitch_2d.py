@@ -8,22 +8,22 @@ import numpy as np
 # effective flow pitch at max vel = atan(2*pi*f*A/U) = atan(pi*St)
 # effective aoa = eff. flow pitch - aoa amp
 
-pyvicar.assert_api_version("1.0.2", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 st = 0.2
-A = d / 2
-f = st * U / A / 2
-T = 1 / f
-vamp = 2 * np.pi * f * A
+amplitude = d / 2
+f = st * velocity / amplitude / 2
+time_scale = 1 / f
+vamp = 2 * np.pi * f * amplitude
 alpha_amp = 30
 alpha_amp_rad = np.radians(alpha_amp)
 alpha_vamp = 2 * np.pi * f * alpha_amp_rad
-Umax = np.sqrt((2 * U) ** 2 + vamp**2)
+max_velocity = np.sqrt((2 * velocity) ** 2 + vamp**2)
 # note: 2D clean dz
 dx = d / 50
 
@@ -38,14 +38,14 @@ gm = GridModel.create(
     dim2=True,
 )
 # note: 2d up-down is y direction
-gm.refl[1, :] += A / d
+gm.refl[1, :] += amplitude / d
 
 c.apply_grid_model(gm, dx=dx)
 
 vec0 = d * np.array([1, 0])
-xy0 = gm.center - vec0 / 2 - [0, A]
+xy0 = gm.center - vec0 / 2 - [0, amplitude]
 body, surf, om2e = c.append_plane_2d(vec0, dx, xy0)
-body.general.motionType = "forced"
+body.general.motion_type = "forced"
 body.motion.ampy = vamp
 body.motion.freqy = f
 body.motion.phase = -90  # starts at the beginning of upstroke, vang at -amp increasing
@@ -55,22 +55,22 @@ body.motion.freqangz = f
 body.position.centx = xy0[0]
 body.position.centy = xy0[1]
 
-c.set_inlet("x1", [U, 0, 0])
+c.set_inlet("x1", [velocity, 0, 0])
 
-c.set_re(re, U=U, L=d)  # U and L are needed since solver uses 1/nu
+c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale for 1/nu
 
 # note: 2D poisson tol
 c.set_tstep(
-    U=Umax, dx=dx, T=T, nT=3, nsteps_unit=100, ndumps=50, step_test=False, divu_tol=1e-4
+    velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=3, nsteps_unit=100, ndumps=50, step_test=False, divu_tol=1e-4
 )
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
 # note: 2D upwind
-c.input.hybridization.upwindWeight = 0.1
+c.input.hybridization.upwind_weight = 0.1
 
 # note: 2D poisson iter
-c.input.poisson.itermaxPoisson = 3000
+c.input.poisson.itermax = 3000
 
 c.job.account = "account"
 c.job.partition = "partition"
@@ -81,13 +81,13 @@ c.write()
 
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 

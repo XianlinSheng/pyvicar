@@ -63,17 +63,17 @@ class DragLiftList(List, Readable, Optional):
 
     # length of time series
     @property
-    def nseries(self):
+    def n_series(self):
         return self.time2.shape[0]
 
 
 class DragLift(Group, Readable):
-    def __init__(self, path, iBody):
+    def __init__(self, path, i_body):
         Group.__init__(self)
         Readable.__init__(self)
         self._path = Path(path)
 
-        self._children.iBody = Field("iBody", iBody)
+        self._children.i_body = Field("i_body", i_body)
 
     def read(self):
         csv = pd.read_csv(self._path)

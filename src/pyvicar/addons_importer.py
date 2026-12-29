@@ -1,5 +1,8 @@
 import sys
-import importlib
+import importlib.util
+from importlib.machinery import ModuleSpec
+from hashlib import sha256
+from threading import RLock
 from pathlib import Path
 from dataclasses import dataclass
 from packaging.version import Version
@@ -40,6 +43,54 @@ class AddonsPaths:
     module_vicar3d: Path
     version: str
 
+    @property
+    def case_yaml(self):
+        return self.pva_src / "pyvicar_addons/case/case.yaml"
+
+
+_import_lock = RLock()
+
+
+def _namespace(name, directory):
+    spec = ModuleSpec(name, loader=None, is_package=True)
+    spec.submodule_search_locations = [str(directory)]
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    return mod
+
+
+def _load_package(package):
+    """Give each trusted installation a private namespace for relative imports."""
+    if not package.is_dir():
+        raise RuntimeError(f"Missing solver add-on package: {package}")
+    name = "_pyvicar_addons_" + sha256(str(package).encode()).hexdigest()
+    with _import_lock:
+        if name in sys.modules:
+            return sys.modules[name]
+        init = package / "__init__.py"
+        if init.is_file():
+            spec = importlib.util.spec_from_file_location(name, init)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+        else:
+            module = _namespace(name, package)
+        try:
+            # Case definitions come exclusively from case.yaml. Only explicitly
+            # selected Python components are imported from the case directory.
+            module.case = _namespace(name + ".case", package / "case")
+            if init.is_file():
+                spec.loader.exec_module(module)
+            else:
+                version = importlib.import_module(".version", name)
+                module.min_api_version = version.min_api_version
+                module.max_api_version = version.max_api_version
+        except BaseException:
+            for key in list(sys.modules):
+                if key == name or key.startswith(name + "."):
+                    del sys.modules[key]
+            raise
+        return module
+
 
 def import_addons(install_prefix):
     root = Path(install_prefix).expanduser().resolve()
@@ -78,15 +129,25 @@ def import_addons(install_prefix):
     if not version or version.startswith("."):
         raise RuntimeError(f"Invalid ViCar3D module name: {module_files[0].name}")
 
-    sys.path.insert(0, str(pva_src))
-    try:
-        addons_mod = importlib.import_module("pyvicar_addons")
-    except AttributeError:
-        raise RuntimeError(
-            "Target not correctly installed, expecting an importable module at lib/pyvicar_addons/src/pyvicar_addons"
+    paths = AddonsPaths(
+        root,
+        bin,
+        lib,
+        etc,
+        exe,
+        pva,
+        pva_src,
+        pva_examples,
+        modulefiles,
+        modulefiles_vicar3d,
+        version,
+    )
+    package = paths.pva_src / "pyvicar_addons"
+    if not paths.case_yaml.is_file():
+        raise FileNotFoundError(
+            f"Missing required ViCar3D case profile: {paths.case_yaml}"
         )
-    finally:
-        sys.path.pop(0)
+    addons_mod = _load_package(package)
 
     try:
         ver_min = addons_mod.min_api_version()
@@ -104,16 +165,4 @@ def import_addons(install_prefix):
 
     assert_api_version(ver_min, ver_max)
 
-    return addons_mod, AddonsPaths(
-        root,
-        bin,
-        lib,
-        etc,
-        exe,
-        pva,
-        pva_src,
-        pva_examples,
-        modulefiles,
-        modulefiles_vicar3d,
-        version,
-    )
+    return addons_mod, paths

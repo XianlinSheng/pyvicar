@@ -1,22 +1,16 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
+from pyvicar._format import Kv1Formatter
 
 
-class Material(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        self._children.densityFluid = Field("densityFluid", 1.0)
-        self._children.densitySolid = Field("densitySolid", 100.0)
-
-        self._finalize_init()
+class Material(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    density_fluid = DefField(1.0)
+    density_solid = DefField(100.0)
 
     def write(self):
-        self._formatter += self._children.densityFluid
-        self._formatter += self._children.densitySolid
+        self._formatter += self._children.density_fluid
+        self._formatter += self._children.density_solid
         self._formatter.splittext = "|-material"
         self._formatter.write()
         self._formatter.splittext = " |-"

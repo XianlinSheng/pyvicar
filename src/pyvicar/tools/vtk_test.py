@@ -92,7 +92,7 @@ class _SampleMeshGenerator3DDomain(_SampleMeshGenerator):
         return mb
 
 
-class sample_option:
+class SampleOption:
     _inited = False
 
     def __new__(cls, *args, **kwargs):
@@ -122,12 +122,12 @@ class sample_option:
         return cls._sample_combined
 
 
-class SampleVTM:
-    def __init__(self, path, tstep, seriesi):
-        log.log(f"VTM Debug: creating handle for {path}, step {tstep}, No. {seriesi}")
+class SampleVtm:
+    def __init__(self, path, tstep, series_idx):
+        log.log(f"VTM Debug: creating handle for {path}, step {tstep}, No. {series_idx}")
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     @property
     def path(self):
@@ -138,31 +138,31 @@ class SampleVTM:
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     def to_pyvista_multiblocks(self):
         log.log(
-            f"VTM Debug: transferring to pyvista mb {self._path}, step {self._tstep}, No. {self._seriesi}"
+            f"VTM Debug: transferring to pyvista mb {self._path}, step {self._tstep}, No. {self._series_idx}"
         )
-        return sample_option.sample()
+        return SampleOption.sample()
 
     def to_pyvista(self):
         log.log(
-            f"VTM Debug: transferring to pyvista combined {self._path}, step {self._tstep}, No. {self._seriesi}"
+            f"VTM Debug: transferring to pyvista combined {self._path}, step {self._tstep}, No. {self._series_idx}"
         )
-        return sample_option.sample_combined()
+        return SampleOption.sample_combined()
 
     def __repr__(self):
         return f"SampleVTM(tstep = {self._tstep})"
 
 
-class SampleVTK:
-    def __init__(self, path, tstep, seriesi):
-        log.log(f"VTK Debug: creating handle for {path}, step {tstep}, No. {seriesi}")
+class SampleVtk:
+    def __init__(self, path, tstep, series_idx):
+        log.log(f"VTK Debug: creating handle for {path}, step {tstep}, No. {series_idx}")
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     @property
     def path(self):
@@ -173,25 +173,25 @@ class SampleVTK:
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     def to_pyvista(self):
         log.log(
-            f"VTK Debug: transferring to pyvista combined {self._path}, step {self._tstep}, No. {self._seriesi}"
+            f"VTK Debug: transferring to pyvista combined {self._path}, step {self._tstep}, No. {self._series_idx}"
         )
-        return sample_option.sample_combined()
+        return SampleOption.sample_combined()
 
     def __repr__(self):
         return f"SampleVTK(tstep = {self._tstep})"
 
 
-class SampleVTR:
-    def __init__(self, path, tstep, seriesi):
-        log.log(f"VTR Debug: creating handle for {path}, step {tstep}, No. {seriesi}")
+class SampleVtr:
+    def __init__(self, path, tstep, series_idx):
+        log.log(f"VTR Debug: creating handle for {path}, step {tstep}, No. {series_idx}")
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     @property
     def path(self):
@@ -202,14 +202,14 @@ class SampleVTR:
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     def to_pyvista(self):
         log.log(
-            f"VTR Debug: transferring to pyvista {self._path}, step {self._tstep}, No. {self._seriesi}"
+            f"VTR Debug: transferring to pyvista {self._path}, step {self._tstep}, No. {self._series_idx}"
         )
-        return sample_option.sample()[0]
+        return SampleOption.sample()[0]
 
     def __repr__(self):
         return f"SampleVTR(tstep = {self._tstep})"

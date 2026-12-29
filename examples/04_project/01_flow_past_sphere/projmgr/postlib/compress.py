@@ -1,13 +1,13 @@
 import pyvicar
 
-pyvicar.assert_api_version("1.0.1", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 mpi_async = False
 
 
 def post_compress(p):
 
-    c = p.Case(p.name)
+    c = p.case_cls(p.name)
 
     c.dump.vtm.read()
 

@@ -1,5 +1,5 @@
 import pyvicar.tools.log as log
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import (
     ObjPath,
     FullStatus,
@@ -14,7 +14,7 @@ import numpy as np
 
 class ToPoints(PostJob):
     def __init__(self, *meshes, **kwargs):
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "inplace": True,
@@ -42,7 +42,7 @@ class ToPoints(PostJob):
         for mesh_path in self.meshes:
             mesh = st.f[mesh_path]
             mesh = mesh.cell_data_to_point_data(pass_cell_data=self.kwargs["keep"])
-            out[f"{mesh_path.jobname}/{mesh_path.objname}"] = mesh
+            out[f"{mesh_path.job_name}/{mesh_path.obj_name}"] = mesh
             if self.kwargs["inplace"]:
                 st.f[mesh_path] = mesh
 
@@ -91,7 +91,7 @@ def point_spacing(mesh):
 class VolToSurf(PostJob):
     def __init__(self, *configs, **kwargs):
         self.configs = [
-            args.add_default(
+            Args.add_default(
                 config,
                 {
                     "cell_fields": None,
@@ -103,7 +103,7 @@ class VolToSurf(PostJob):
             )
             for config in configs
         ]
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh_vol": ObjPath("read", "mesh"),
@@ -157,10 +157,10 @@ class VolToSurf(PostJob):
 
     def frame_begin(self, st: FullStatus):
         fields = st.f.read["fields"]
-        from pyvicar.case.dump.vtk import VTK, VTM
+        from pyvicar.case.dump.vtk import Vtk, Vtm
 
         # no heavy file read will happen
-        if isinstance(fields, (VTK, VTM)):
+        if isinstance(fields, (Vtk, Vtm)):
             raise TypeError(
                 f"Vol space must be on a structured mesh, got {fields}. "
                 + f"Unstruc interpolation is removed due to time complexity. "
@@ -300,7 +300,7 @@ class VolToSurf(PostJob):
 # class VolToSurf(PostJob):
 #     def __init__(self, radius, **kwargs):
 #         self.radius = radius
-#         self.kwargs = args.add_default(
+#         self.kwargs = Args.add_default(
 #             kwargs,
 #             {
 #                 "mesh_vol": ObjPath("read", "mesh"),

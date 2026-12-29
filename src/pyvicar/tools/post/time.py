@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.signal import butter, filtfilt
 from abc import ABC, abstractmethod
-from pyvicar.tools.collections import struct
+from pyvicar.tools.collections import Struct
 from itertools import product
 import pyvicar.tools.log as log
 
@@ -31,13 +31,13 @@ def tfourier(ft, dt, mag=True):
         raise ValueError(
             f"Expect input f(t) series as a 1D array, but encountered {ft.shape}"
         )
-    N = ft.shape[0]
+    n = ft.shape[0]
 
-    amps = np.fft.rfft(ft) / N
+    amps = np.fft.rfft(ft) / n
     if mag:
         amps = np.abs(amps)
 
-    freqs = np.fft.rfftfreq(N, d=dt)
+    freqs = np.fft.rfftfreq(n, d=dt)
 
     return amps, freqs
 
@@ -53,7 +53,7 @@ class TFilter(ABC):
         fs = (time.shape[0] - 1) / (time[-1] - time[0])
         nyq = fs / 2
         b, a = butter(order, cutoff_freq / nyq, btype="low")
-        return TFilterBA(b, a)
+        return TFilterBa(b, a)
 
 
 class TFilterNone(TFilter):
@@ -61,7 +61,7 @@ class TFilterNone(TFilter):
         return ft
 
 
-class TFilterBA(TFilter):
+class TFilterBa(TFilter):
     def __init__(self, b, a):
         self._b = b
         self._a = a
@@ -91,7 +91,7 @@ class OutputSetter:
 
 class StructSetter(OutputSetter):
     def create(self):
-        return struct()
+        return Struct()
 
     def set(self, obj, key, val):
         setattr(obj, key, val)

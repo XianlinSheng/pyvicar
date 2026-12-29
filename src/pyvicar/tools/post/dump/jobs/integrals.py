@@ -1,6 +1,6 @@
 import pyvicar.tools.log as log
 import pyvicar.tools.mpi as mpi
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import (
     ObjPath,
     FullStatus,
@@ -16,7 +16,7 @@ import numpy as np
 class SweepDensity(PostJob):
     def __init__(self, phi_f, **kwargs):
         self.phi_f = phi_f
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "cell_field": None,
@@ -114,7 +114,7 @@ class TimeAvg(PostJob):
         self.case = case
         self.out_name = out_name
         self.obj_path = obj_path
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "tmin": None,
@@ -158,9 +158,9 @@ class TimeAvg(PostJob):
 
         if mpi.is_mpi_env():
             comm = mpi.comm()
-            MPI = mpi.MPI()
-            comm.Allreduce(MPI.IN_PLACE, out["v_acc"], op=MPI.SUM)
-            comm.Allreduce(MPI.IN_PLACE, out["t_acc"], op=MPI.SUM)
+            mpi_api = mpi.get_mpi()
+            comm.Allreduce(mpi_api.IN_PLACE, out["v_acc"], op=mpi_api.SUM)
+            comm.Allreduce(mpi_api.IN_PLACE, out["t_acc"], op=mpi_api.SUM)
         out["v_avg"] = out["v_acc"] / out["t_acc"]
 
     def frame_begin(self, st: FullStatus):

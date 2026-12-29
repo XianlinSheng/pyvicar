@@ -5,13 +5,13 @@ def write_mg_comment(f):
     write_banner(f, "Comments for MG Method")
     f.write("1. Iterations per loop\n")
     f.write(
-        "   iterFinest is used for controling the number of loops at the finest level.\n"
+        "   iter_finest is used for controlling the number of loops at the finest level.\n"
     )
     f.write(
-        "   iterCoarest is used for controling the number of loops at the coarest level.\n"
+        "   iter_coarse is used for controlling the number of loops at the coarsest level.\n"
     )
     f.write(
-        "   iterInter is used for other levels. If use value 0, then the number of loops will increase linearly.\n"
+        "   iter_inter_inc is used for other levels. If use value 0, then the number of loops will increase linearly.\n"
     )
     f.write(
         "   Tips:  1   1   1 must be used for GCM method. You may use 2 1 30 or 1 1 30 for SSM.\n"

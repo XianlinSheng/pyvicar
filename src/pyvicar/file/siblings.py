@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 class Siblings(Iterable):
     class FileType(Enum):
-        File = 0
-        Folder = 1
+        file = 0
+        folder = 1
 
     def __init__(self, basename, extmap):
         self._basename = basename
@@ -35,7 +35,7 @@ class Siblings(Iterable):
     def exts(self):
         return self._extmap.keys()
 
-    def extitems(self):
+    def ext_items(self):
         return self._extmap.items()
 
     def filter(self, f):
@@ -44,10 +44,10 @@ class Siblings(Iterable):
         )
 
     def files(self):
-        return self.filter(lambda f: f.filetype == Siblings.FileType.File)
+        return self.filter(lambda f: f.filetype == Siblings.FileType.file)
 
     def folders(self):
-        return self.filter(lambda f: f.filetype == Siblings.FileType.Folder)
+        return self.filter(lambda f: f.filetype == Siblings.FileType.folder)
 
     def from_basename(basepath, basename):
         regex_pattern = re.compile(r"^" + basename + r"(\..+)?$")
@@ -62,9 +62,9 @@ class Siblings(Iterable):
                 ext = str(ext)[1:]
 
             if file.is_file():
-                filetype = Siblings.FileType.File
+                filetype = Siblings.FileType.file
             elif file.is_dir():
-                filetype = Siblings.FileType.Folder
+                filetype = Siblings.FileType.folder
             else:
                 print(
                     "Warning: symlink will cause read write lock issues so it is not supported and thus ignored"
@@ -91,9 +91,9 @@ class Siblings(Iterable):
             files = siblings[basename]
 
             if file.is_file():
-                filetype = Siblings.FileType.File
+                filetype = Siblings.FileType.file
             elif file.is_dir():
-                filetype = Siblings.FileType.Folder
+                filetype = Siblings.FileType.folder
             else:
                 print(
                     "Warning: symlink will cause read write lock issues so it is not supported and thus ignored"

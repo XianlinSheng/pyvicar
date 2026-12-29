@@ -1,12 +1,17 @@
 from pyvicar._utilities import Optional
+from pyvicar.config import ConfiguredGroup, DefDict
 from pyvicar._tree import Group
 from pyvicar.file import Readable
 from .animations import AnimationDict
 from .reports import ReportDict
 
 
-class Post(Group, Readable, Optional):
-    def __init__(self, case):
+class Post(ConfiguredGroup, Readable, Optional):
+    animations = DefDict(AnimationDict)
+    reports = DefDict(ReportDict)
+
+    def __init__(self, case, *, definition=None):
+        self._definition = definition
         Group.__init__(self)
         Readable.__init__(self)
         Optional.__init__(self)
@@ -16,10 +21,7 @@ class Post(Group, Readable, Optional):
     def _init(self):
         self._path.mkdir(exist_ok=True)
 
-        self._children.animations = AnimationDict(self)
-        self._children.reports = ReportDict(self)
-
-        self._finalize_init()
+        self._build_children(self._definition)
 
     def enable(self):
         if self:

@@ -1,0 +1,7 @@
+children:
+  x1: {type: modify_group, config: {children: {bcx1: &user {type: modify_field, config: {modify_vmap: {user: 6}}}}}}
+  x2: {type: modify_group, config: {children: {bcx2: *user}}}
+  y1: {type: modify_group, config: {children: {bcy1: *user}}}
+  y2: {type: modify_group, config: {children: {bcy2: *user}}}
+  z1: {type: modify_group, config: {children: {bcz1: *user}}}
+  z2: {type: modify_group, config: {children: {bcz2: *user}}}

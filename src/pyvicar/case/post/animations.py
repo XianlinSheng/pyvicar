@@ -1,3 +1,4 @@
+from types import MappingProxyType
 import shutil
 import matplotlib.pyplot as plt
 from pyvicar._utilities import Optional
@@ -100,6 +101,11 @@ class Animation(Group, Dict, Readable):
 
         self._finalize_init()
 
+    @property
+    def formats(self):
+        """Files discovered by read(), indexed by extension."""
+        return MappingProxyType(self._childrendict)
+
     def __delattr__(self, name):
         if name != "frames":
             raise AttributeError(
@@ -172,10 +178,10 @@ class Animation(Group, Dict, Readable):
 
     def video_by_ffmpeg(self, video, outformat="mp4", quiet=False):
         match mpi.parallel_mode():
-            case mpi.ParallelMode.Sync:
+            case mpi.ParallelMode.sync:
                 run = mpi.is_host()
                 threads = mpi.size()
-            case mpi.ParallelMode.Async:
+            case mpi.ParallelMode.async_:
                 run = True
                 threads = 1
 
@@ -229,7 +235,7 @@ class Frames(List, Readable, Optional):
             self._childrenlist.append(frame)
 
         if self._childrenlist:
-            self._startidx = self._childrenlist[0].idx
+            self._start_idx = self._childrenlist[0].idx
 
     def enable(self):
         if self:
@@ -247,12 +253,12 @@ class Frames(List, Readable, Optional):
     def has_frame(self):
         return len(self._childrenlist) > 0
 
-    def frame_by_pyvista(self, seriesi, plotter, *args, **kwargs):
-        path = self._path / f"{self._name}.{seriesi}.png"
+    def frame_by_pyvista(self, series_idx, plotter, *args, **kwargs):
+        path = self._path / f"{self._name}.{series_idx}.png"
         plotter.show(screenshot=path, *args, **kwargs)
 
-    def frame_by_matplotlib(self, seriesi, fig, *args, **kwargs):
-        path = self._path / f"{self._name}.{seriesi}.png"
+    def frame_by_matplotlib(self, series_idx, fig, *args, **kwargs):
+        path = self._path / f"{self._name}.{series_idx}.png"
         fig.savefig(path, *args, **kwargs)
         plt.close(fig)
 
@@ -280,10 +286,10 @@ class Frames(List, Readable, Optional):
         quiet=False,
     ):
         match mpi.parallel_mode():
-            case mpi.ParallelMode.Sync:
+            case mpi.ParallelMode.sync:
                 run = mpi.is_host()
                 threads = mpi.size()
-            case mpi.ParallelMode.Async:
+            case mpi.ParallelMode.async_:
                 run = True
                 threads = 1
 

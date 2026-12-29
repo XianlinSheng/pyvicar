@@ -1,18 +1,25 @@
-from pyvicar._tree import Group
+from pyvicar.case.canonical_body.body.general import General
+from pyvicar.case.canonical_body.body.position import Position
+from pyvicar.case.canonical_body.body.motion import Motion
+from pyvicar.case.canonical_body.body.wall_porous import WallPorousVelocity
+from pyvicar.case.canonical_body.body.material import Material
+from pyvicar.case.canonical_body.body.restoring_force import RestoringForce
+from pyvicar.config import ConfiguredGroup, DefGroup
 from pyvicar.file import Writable
-from .linker import BasicsLinker
 
 
-class Body(Group, Writable):
-    def __init__(self, f, config):
-        Group.__init__(self)
-        Writable.__init__(self)
-
-        BasicsLinker.def_file(self, f)
-
-        BasicsLinker.def_children(self, config=config)
-
-        self._finalize_init()
+class Body(ConfiguredGroup, Writable):
+    general = DefGroup(General)
+    position = DefGroup(Position)
+    motion = DefGroup(Motion)
+    porous = DefGroup(WallPorousVelocity)
+    material = DefGroup(Material)
+    restr_force = DefGroup(RestoringForce)
 
     def write(self):
-        BasicsLinker.write_children(self)
+        self.general.write()
+        self.position.write()
+        self.motion.write()
+        self.porous.write()
+        self.material.write()
+        self.restr_force.write()

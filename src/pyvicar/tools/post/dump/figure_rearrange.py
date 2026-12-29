@@ -59,7 +59,7 @@ def figure_rearrange(
         image = Image.open(image)
 
     image = image.convert("RGBA")
-    W, H = image.size
+    width, height = image.size
 
     anchors = {
         "top left": (0, 0),
@@ -92,10 +92,10 @@ def figure_rearrange(
             cfg["position"] = [x0, y0]
 
         bbox = (
-            round(x0 * W),
-            round(y0 * H),
-            round(x1 * W),
-            round(y1 * H),
+            round(x0 * width),
+            round(y0 * height),
+            round(x1 * width),
+            round(y1 * height),
         )
 
         layer = image.crop(bbox)
@@ -109,8 +109,8 @@ def figure_rearrange(
         ax, ay = anchors[anchor]
         px, py = cfg["position"]
 
-        px = px * W
-        py = py * H
+        px = px * width
+        py = py * height
 
         left = round(px - ax * layer.width)
         top = round(py - ay * layer.height)
@@ -131,7 +131,7 @@ def figure_rearrange(
         ymax = max(y + layer.height for layer, _, y in layers)
     else:
         xmin, ymin = 0, 0
-        xmax, ymax = W, H
+        xmax, ymax = width, height
 
     imout = Image.new(
         "RGBA",

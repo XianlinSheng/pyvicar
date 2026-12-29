@@ -1,0 +1,35 @@
+children:
+  input:
+    type: modify_group
+    config:
+      children:
+        bc: {type: modify_group, config: bc.yaml}
+        poisson: {type: modify_group, config: poisson.yaml}
+        time_step:
+          type: modify_group
+          config:
+            children:
+              advec_scheme: {type: modify_field, config: {default: ab2}}
+        ib:
+          type: modify_group
+          config:
+            children:
+              iblank: {type: modify_field, config: {default: gpu, modify_vmap: {gpu: 4}}}
+        misc: {type: new_group, config: {path: addon.case.input.misc.Misc}}
+  canonical_body:
+    type: modify_group
+    config:
+      children:
+        bodies:
+          type: modify_list
+          config:
+            element: {type: new_group, config: body.yaml}
+  job:
+    type: modify_group
+    config:
+      children:
+        partition: {type: modify_field, config: {default: a100}}
+        ntasks_per_node: {type: modify_field, config: {default: 4}}
+  restart: {type: modify_restart, config: {add_packs: [fsi, ib2]}}
+  report: {type: modify_report, config: {add_lists: [ib2_wing_kin]}}
+  misc: {type: new_group, config: {path: addon.case.components.GpuMisc}}

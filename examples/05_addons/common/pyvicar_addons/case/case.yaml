@@ -1,0 +1,25 @@
+children:
+  input:
+    type: modify_group
+    config:
+      children:
+        bc: {type: modify_group, config: bc.yaml}
+        poisson: {type: modify_group, config: poisson.yaml}
+        ib:
+          type: modify_group
+          config:
+            children:
+              iblank: {type: modify_field, config: {modify_vmap: {faster: 10}}}
+        misc: {type: new_group, config: {path: addon.case.input.misc.Misc}}
+  canonical_body:
+    type: new_group
+    config:
+      path: addon.case.components.FrameBody
+      children:
+        bodies:
+          type: modify_list
+          config:
+            element: {type: modify_group, config: body.yaml}
+  restart: {type: modify_restart, config: {add_packs: [scalar, ib2]}}
+  report: {type: modify_report, config: {add_lists: [ib2_wing_kin]}}
+  misc: {type: new_group, config: {path: addon.case.misc.Misc}}

@@ -2,13 +2,13 @@ from .formatter import Formatter
 from .tools import find_nearest_tab
 
 
-class KV1Formatter(Formatter):
+class Kv1Formatter(Formatter):
     def __init__(self, f):
         Formatter.__init__(self, f)
 
-        self.kvtabN = 8  # tab for key or value
-        self.lrtabN = 8  # tab for left and right section
-        self.splittabN = 16  # tab for middle split
+        self.kv_tab_width = 8  # tab for key or value
+        self.lr_tab_width = 8  # tab for left and right section
+        self.split_tab_width = 16  # tab for middle split
         self.minsplit = 32  # min position for middle split
         self.splittext = ""  # add text at middle split
 
@@ -17,7 +17,7 @@ class KV1Formatter(Formatter):
 
         valuelens = [
             find_nearest_tab(
-                field.value_len(self.verbose), tabN=self.kvtabN, rearblank=1
+                field.value_len(self.verbose), tab_width=self.kv_tab_width, rearblank=1
             )
             for field in self
         ]
@@ -28,17 +28,17 @@ class KV1Formatter(Formatter):
             f.write(f"{field.value_str(self.verbose):<{valuelen-1}} ")
 
         nfill = (
-            find_nearest_tab(splitlen, tabN=self.lrtabN, rearblank=0) - totalvaluelen
+            find_nearest_tab(splitlen, tab_width=self.lr_tab_width, rearblank=0) - totalvaluelen
         )
         f.write(" " * nfill)
 
         splittextlen = find_nearest_tab(
-            len(self.splittext), tabN=self.splittabN, rearblank=1
+            len(self.splittext), tab_width=self.split_tab_width, rearblank=1
         )
         f.write(f"{self.splittext:<{splittextlen-1}} ")
 
         keylens = [
-            find_nearest_tab(field.key_len(self.verbose), tabN=self.kvtabN, rearblank=1)
+            find_nearest_tab(field.key_len(self.verbose), tab_width=self.kv_tab_width, rearblank=1)
             for field in self
         ]
         totalkeylen = sum(keylens)

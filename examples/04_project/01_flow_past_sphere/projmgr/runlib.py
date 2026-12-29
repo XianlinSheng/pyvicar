@@ -1,13 +1,13 @@
 def make_case(p):
-    c = p.Case(p.name)
+    c = p.case_cls(p.name)
 
     c.apply_grid_model(p.gm, dx=p.dx)
 
     body, surf = c.append_sphere(p.d / 2, p.dx, p.gm.center)
 
-    c.set_inlet("x1", [p.U, 0, 0])
+    c.set_inlet("x1", [p.velocity, 0, 0])
 
-    c.set_re(p.re, U=p.U, L=p.d)
+    c.set_re(p.re, velocity=p.velocity, length=p.d)
 
     match p.stage:
         case "dev":
@@ -21,21 +21,21 @@ def make_case(p):
             # and also backward compatible with existing cases
             # there are add_optional_int, ..._choice, ..._branch available for further compatible extensions
             # but remember open a new project once the existing features become irrelevent and messy
-            T = 100 * p.T
-            nT = 1
+            time_scale = 100 * p.time_scale
+            n_periods = 1
             ndumps = 1
         case "rec":
             # 10 T is approx. a cycle of vortex
             # one can analyze it by posting draglift of dev. sim.
-            T = p.T
-            nT = 5 * 10
+            time_scale = p.time_scale
+            n_periods = 5 * 10
             ndumps = 1
 
     c.set_tstep(
-        U=p.Umax,
+        velocity=p.max_velocity,
         dx=p.dx,
-        T=T,
-        nT=nT,
+        time_scale=time_scale,
+        n_periods=n_periods,
         nsteps_unit=10,
         ndumps=ndumps,
         step_test=p.step_test,
@@ -64,6 +64,6 @@ def make_case(p):
         c.restart.read()
         if c.restart:
             c.restart.to_restart_in()
-            c.input.domain.iRestart = True
+            c.input.domain.i_restart = True
 
     return c

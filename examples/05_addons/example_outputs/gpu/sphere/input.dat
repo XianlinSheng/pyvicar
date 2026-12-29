@@ -1,0 +1,166 @@
+=======================Parallel Configuration (parallel)========================
+npx(n processes in x)   npy(n processes in y)   
+2                       2                       
+ngl(ghost layer thickness)      
+2                               
+==================Computational Domain Configuration (domain)===================
+i_restart[0: False, 1: True]    i_acou[0: False, 1: True]       nsa     i_restart_acou[0: False, 1: True]       i_flow[0: False, 1: True]       user_wall_vel[0: False, 1: True]        
+0                               0                               4       0                                       1                               0                                       
+n_dim   flow_type[1: viscous, 2: potential, 3: motion_check]    
+3       1                                                       
+nx      ny      nz      
+129     73      73      
+xgrid_unif[1: uniform, 2: nonuniform]   xout    
+2                                       25.0    
+ygrid_unif[1: uniform, 2: nonuniform]   yout    
+2                                       40.0    
+zgrid_unif[1: uniform, 2: nonuniform]   zout    
+2                                       40.0    
+uinit   vinit   winit   perturbation    fully_developed_profile[0: uniform]     ic_in[0: False, 1: True]        
+1.0     0.0     0.0     0.0             0                                       0                               
+============================Boundary Conditions (bc)============================
+---------------Left Boundary (x1)---------------
+bcx1[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    ux1     vx1     wx1     frequx1 freqvx1 freqwx1 betax1  
+1                                                       1.0     0.0     0.0     0.0     0.0     0.0     0.0     
+--------------Right Boundary (x2)---------------
+bcx2[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    ux2     vx2     wx2     frequx2 freqvx2 freqwx2 betax2  
+2                                                       0.0     0.0     0.0     0.0     0.0     0.0     0.0     
+--------------Bottom Boundary (y1)--------------
+bcy1[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    uy1     vy1     wy1     frequy1 freqvy1 freqwy1 betay1  
+2                                                       0.0     0.0     0.0     0.0     0.0     0.0     0.0     
+---------------Top Boundary (y2)----------------
+bcy2[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    uy2     vy2     wy2     frequy2 freqvy2 freqwy2 betay2  
+2                                                       0.0     0.0     0.0     0.0     0.0     0.0     0.0     
+--------------Front Boundary (z1)---------------
+bcz1[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    uz1     vz1     wz1     frequz1 freqvz1 freqwz1 betaz1  
+2                                                       0.0     0.0     0.0     0.0     0.0     0.0     0.0     
+---------------Back Boundary (z2)---------------
+bcz2[1: dirichlet, 2: neumann, 4: symmetry, 6: user]    uz2     vz2     wz2     frequz2 freqvz2 freqwz2 betaz2  
+2                                                       0.0     0.0     0.0     0.0     0.0     0.0     0.0     
+=======================Pressure Boundary Conditions (pbc)=======================
+---------------Left Boundary (x1)---------------
+pbcx1[1: dirichlet, 2: neumann] pppx1   i_user[0: False, 1: True]       
+2                               0.0     0                               
+--------------Right Boundary (x2)---------------
+pbcx2[1: dirichlet, 2: neumann] pppx2   i_user[0: False, 1: True]       
+2                               0.0     0                               
+--------------Bottom Boundary (y1)--------------
+pbcy1[1: dirichlet, 2: neumann] pppy1   i_user[0: False, 1: True]       
+2                               0.0     0                               
+---------------Top Boundary (y2)----------------
+pbcy2[1: dirichlet, 2: neumann] pppy2   i_user[0: False, 1: True]       
+2                               0.0     0                               
+--------------Front Boundary (z1)---------------
+pbcz1[1: dirichlet, 2: neumann] pppz1   i_user[0: False, 1: True]       
+2                               0.0     0                               
+---------------Back Boundary (z2)---------------
+pbcz2[1: dirichlet, 2: neumann] pppz2   i_user[0: False, 1: True]       
+2                               0.0     0                               
+=========================Time Step Control (time_step)==========================
+n_steps n_monitor       n_dump  n_restart       n_stat  n_probe n_init  n_dump_init     
+1000    1               10      10              0       1       0       0               
+i_restart_stat[0: False, 1: True]       i_draglift[0: False, 1: True]   
+0                                       1                               
+re      dt      
+200.0   0.01    
+frac_step[0: nonvankan, 1: vankan]      advec_scheme[1: ab2, 2: cn1, 3: cn2]    i_momentum_cc[0: False, 1: True]        
+0                                       1                                       0                                       
+=========================Hybridization (hybridization)==========================
+upwind_weight[0.0: central, 0.875: quick, 1.0: upwind]  i_direct_forcing[0: False, 1: True]     
+1.0                                                     0                                       
+=============================Internal Boundary (ib)=============================
+i_ib(whether there is an internal boundary)[0: False, 1: True]  iblank(the iblanking (rasterization) algorithm of internal boundary)[0: slow, 1: fast, 4: gpu]  i_cc(whether to use Cut Cell method for internal boundary)[0: False, 1: True]   i_ssmp(whether to use SSM method for internal boundary but only for pressure equation)[0: False, 1: True]       i_merge_type[0: none, 1: vol, 2: area]  
+1                                                               4                                                                                               0                                                                               0                                                                                                               0                                       
+body_type[1: general, 2: canonical]     memb_corona_size        n_check_bi      n_check_i_blank 
+2                                       1                       3               3               
+form(the algorithm to deal with bc of the internal boundary)[1: ssm, 2: gcm]    ext_outflow[0: False, 1: True]  xext    damp_factor     
+2                                                                               0                               0.0     0.0             
+probe_len       
+2.0             
+========================Advection Diffusion Solver (ad)=========================
+itermax resmax  omega_adv       
+1000    1e-10   1.0             
+============================Poisson Solver (poisson)============================
+solver_type[1: linesor, 2: mg, 3: pbicgstab, 4: srj]    red_black[0: False, 1: True]    
+4                                                       0                               
+omega   
+1.0     
+itermax resmax  check_interval  
+10000   0.0001  5               
+==========================Multigrid Method (multigrid)==========================
+x_cycle_type[1: vcycle, 2: wcycle, 3: fcycle]   y_cycle_type[1: vcycle, 2: wcycle, 3: fcycle]   z_cycle_type[1: vcycle, 2: wcycle, 3: fcycle]   
+1                                               1                                               1                                               
+iter_finest     iter_inter_inc(0 when linear increase)  iter_coarse     
+1               0                                       1               
+x_change_grid_level_n[0: False, 1: True]        y_change_grid_level_n[0: False, 1: True]        z_change_grid_level_n[0: False, 1: True]        
+0                                               0                                               0                                               
+output_convergence[0: False, 1: True]   n_cell_coarse   
+0                                       2               
+===================================LES (les)====================================
+turb_active[0: False, 1: True]  
+0                               
+turb_model[1: dynsmag, 2: dynlagr]      
+3                                       
+c_smag_fix(for dynlagr init)[0.0: laminar, 0.1: turbulent]      
+0.1                                                             
+x_test_filter[0: False, 1: True]        y_test_filter[0: False, 1: True]        z_test_filter[0: False, 1: True]        
+1                                       1                                       1                                       
+x_filter_width_ratio    y_filter_width_ratio    z_filter_width_ratio    
+2.0                     2.0                     2.0                     
+turbulent_channel[0: False, 1: True]    fnx     fnz     noise   
+0                                       32      32      5.0     
+===================================FEA (fea)====================================
+iflux   jflux   kflux   
+0       0       0       
+=============================Wall Time (wall_time)==============================
+system_wall_time        exit_safe_time  i_safe_time[0: False, 1: True]  
+100.0                   99.9            0                               
+i_scalar[0: False, 1: True]     
+0                               
+i_full_q[0: False, 1: True]     n_dim_full_q    stack_size      stack_start     marker_full_q[0: False, 1: True]        
+0                               3               100             0               0                                       
+i_part[0: False, 1: True]       i_fpm[0: off, 1: x, 2: y, 3: z, 4: power]       i_body_fpm      res_max_phi     i_vor[0: -adv dot grad(phi), 1: -2*rho*vorq, 2: div(adv)*phi neumann bc, 3: div(adv)*phi neumann bc 1st upwind] 
+0                               0                                               0               0.0001          1                                                                                                               
+=====================Version Specific Miscellaneous (misc)======================
+i_comm[0: mpi, 1: nccl] solver_type_ad[1: lsor, 4: srj] 
+1                       4                               
+fr      stop_time       
+1.0     9e+99           
+non_inertial[0: False, 1: True] i_verbose[0: False, 1: True]    
+0                               0                               
+id_memb[0: False, 1: True]      
+0                               
+=======================Misc-Laplace Solver (misc.laplace)=======================
+ivdv[0: False, 1: True] n_visual        itermax restol  idirection[1: x, 2: y, 3: z]    
+0                       1               1000    0.0005  1                               
+fx1     fx2     fy1     fy2     fz1     fz2     
+0.0     15.0    0.0     10.0    0.0     5.0     
+solver_type[1: linesor, 2: mg]  f_q_compute_type        
+2                               1                       
+==============================Misc-FSI (misc.fsi)===============================
+coupling[0: explicit, 1: implicit]      impl_maxres     impl_maxiter    i_a_mass[0: False, 1: True]     
+0                                       1e-06           10              0                               
+alp_opt[1: no, 2: v, 3: am]     alpha_underrelax        alpha_underrelax2       time_impl1      time_impl2      
+1                               1                       10                      1               2               
+struc_solver_maxiter    struc_solver_maxres     overrelax       substep_iter    
+2500                    1e-06                   1               10              
+force_weight    ssm_force_probe_l       bending_model[1: fedkiw, 2: marco]      
+1               0.5                     1                                       
+youngs_modulus_opt[1: const, 2: variable]       fibres(not available now)       
+1                                               0                               
+==========================Misc-Formats (misc.formats)===========================
+fields[102: vtm, 103: cgns]     marker[201: tecplot, 202: vtm]  spline[301: tecplot, 302: vtm]  report[401: tecplot, 402: csv]  
+103                             202                             302                             402                             
+compress[0: False, 1: True]     
+1                               
+=============================Comments for MG Method=============================
+1. Iterations per loop
+   iter_finest is used for controlling the number of loops at the finest level.
+   iter_coarse is used for controlling the number of loops at the coarsest level.
+   iter_inter_inc is used for other levels. If use value 0, then the number of loops will increase linearly.
+   Tips:  1   1   1 must be used for GCM method. You may use 2 1 30 or 1 1 30 for SSM.
+2. total # of grid levels
+   0 is set by the Code, can work for most cases. Other values will be the user defined levels. You could
+   decide how many level can be chosen at each direction. 
+3. Omega
+   1.0 for 2D case, better use 1.5 for 3D case. 

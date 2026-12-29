@@ -50,14 +50,14 @@ class ReportList(List, Readable, Optional):
 
 
 class Report(Group, Readable, Optional):
-    def __init__(self, path, iReport=None):
+    def __init__(self, path, i_report=None):
         Group.__init__(self)
         Readable.__init__(self)
         Optional.__init__(self)
         self._path = Path(path)
 
-        if iReport is not None:
-            self._children.iReport = Field("iReport", iReport)
+        if i_report is not None:
+            self._children.i_report = Field("i_report", i_report)
 
     def _enable(self):
         return super().enable()

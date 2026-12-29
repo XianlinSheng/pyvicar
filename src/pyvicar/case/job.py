@@ -4,59 +4,35 @@ from pathlib import Path
 from shlex import quote
 
 from pyvicar._utilities.optional import Optional
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField, DefGroup
+from pyvicar._tree import Group
 from pyvicar.file import Writable
-from pyvicar.tools.miscellaneous import args
 
 
-class Job(Group, Writable, Optional):
-    def __init__(self, case, path, config={}):
+class Job(ConfiguredGroup, Writable, Optional):
+    partition = DefField("parallel")
+    time = DefField("2-00:00:00")
+    ntasks_per_node = DefField(48, positive=True)
+    nodes = DefField(1, positive=True)
+    gres = DefField([])
+    qos = DefField("")
+    account = DefField("jsmith01")
+    output = DefField("log.out")
+    error = DefField("log.err")
+    flags = DefField([])
+    conda_deactivate = DefField(True)
+
+    def __init__(self, case, path=None, *, definition=None):
         Group.__init__(self)
-        Writable.__init__(self)
         Optional.__init__(self)
-
-        config = args.add_default(
-            config,
-            {
-                "ntasks": {"default": 48},
-                "partition": {"default": "parallel"},
-                "gres": {"default": []},
-                "qos": {"default": ""},
-            },
-            recursive=True,
-        )
-        self._config = config
-
         self._case = case
-        self._path = Path(path)
-        if self:
-            self._init()
+        self._path = Path(path) if path else case.path / "job"
+        self._definition = definition or DefGroup(type(self))
 
     def _init(self):
-        self._children.partition = Field(
-            "partition", self._config["partition"]["default"]
-        )
-        self._children.time = Field("time", "2-00:00:00")
-        tasks = self._config["ntasks"]["default"]
-        if tasks <= 0:
-            raise ValueError("Default tasks per node must be positive")
-        self._children.nodes = Field("nodes", max(1, ceil(self.case.nproc / tasks)))
-        self._children.ntasksPerNode = Field("ntasksPerNode", tasks)
-        self._children.gres = Field("gres", self._config["gres"]["default"])
-        self._children.qos = Field("qos", self._config["qos"]["default"])
-        self._children.account = Field("account", "jsmith01")
-
-        self._children.output = Field("output", "log.out")
-        self._children.error = Field("error", "log.err")
-        self._children.flags = Field("flags", [])
-
-        self._children.condaDeactivate = Field(
-            "condaDeactivate",
-            True,
-            "add conda deactivate block in job file before mpirun",
-        )
-
-        self._finalize_init()
+        self._build_children(self._definition)
+        if self._definition.children["nodes"] is Job.nodes:
+            self.nodes = max(1, ceil(self.case.nproc / self.ntasks_per_node.value))
 
     @property
     def case(self):
@@ -74,8 +50,8 @@ class Job(Group, Writable, Optional):
 
         if not self.output.value.strip() or not self.error.value.strip():
             raise ValueError("Both job.output and job.error require a log path")
-        if self.ntasksPerNode.value <= 0 or self.nodes.value <= 0:
-            raise ValueError("nodes and ntasksPerNode must be positive")
+        if self.ntasks_per_node.value <= 0 or self.nodes.value <= 0:
+            raise ValueError("nodes and ntasks_per_node must be positive")
         if not hasattr(self.case, "runpath"):
             raise RuntimeError("Use pyvicar.import_case() to write a solver job")
 
@@ -87,7 +63,7 @@ class Job(Group, Writable, Optional):
         f.write(f"#SBATCH --partition={self._children.partition}\n")
         f.write(f"#SBATCH --time={self._children.time}\n")
         f.write(f"#SBATCH --nodes={self._children.nodes}\n")
-        f.write(f"#SBATCH --ntasks-per-node={self._children.ntasksPerNode}\n")
+        f.write(f"#SBATCH --ntasks-per-node={self._children.ntasks_per_node}\n")
         if self._children.gres.value:
             f.write(f"#SBATCH --gres={','.join(self._children.gres)}\n")
         if self._children.qos.value:
@@ -100,7 +76,7 @@ class Job(Group, Writable, Optional):
                 f.write(f"#SBATCH {flag}\n")
         f.write(f"\n")
         f.write(f"# Here starts script\n")
-        if self._children.condaDeactivate.value:
+        if self._children.conda_deactivate.value:
             f.write(f'source "$(conda info --base)/etc/profile.d/conda.sh"\n')
             f.write(f'while [[ -n "$CONDA_SHLVL" && "$CONDA_SHLVL" -gt 0 ]]; do\n')
             f.write(f"    conda deactivate\n")

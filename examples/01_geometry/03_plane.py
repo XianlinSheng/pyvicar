@@ -4,17 +4,17 @@ import numpy as np
 # 3. plane
 # this script generates the case file for a flow past planar membrane at Re=200
 
-pyvicar.assert_api_version("1.0.1", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 # change this to the install position
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 dx = d / 20
-T = d / U
-Umax = 2 * U
+time_scale = d / velocity
+max_velocity = 2 * velocity
 alpha = 5  # angle of attack
 alpha_rad = np.radians(alpha)
 
@@ -32,11 +32,11 @@ cxyz = (uxyz + vxyz) / 2  # center
 body, surf = c.append_plane(uxyz, vxyz, dx, gm.center - cxyz)
 # note gm.center - [a, b, c] is valid since gm.center is np.array and it can operate with pylist
 
-c.set_inlet("x1", [U, 0, 0])
+c.set_inlet("x1", [velocity, 0, 0])
 
-c.set_re(re, U=U, L=d)
+c.set_re(re, velocity=velocity, length=d)
 
-c.set_tstep(U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=False)
+c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False)
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
@@ -49,13 +49,13 @@ c.write()
 
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 

@@ -1,0 +1,20 @@
+#!/bin/bash
+#SBATCH --job-name='sphere'
+#SBATCH --partition=a100
+#SBATCH --time=2-00:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=4
+#SBATCH --account=account
+#SBATCH --output=log.out
+#SBATCH --error=log.err
+
+# Here starts script
+source "$(conda info --base)/etc/profile.d/conda.sh"
+while [[ -n "$CONDA_SHLVL" && "$CONDA_SHLVL" -gt 0 ]]; do
+    conda deactivate
+done
+module purge
+module use /opt/ViCar3D/versions/gpu/etc/modulefiles
+module load vicar3d/gpu
+
+mpirun -np 4 /opt/ViCar3D/versions/gpu/bin/ViCar3D

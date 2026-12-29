@@ -4,27 +4,24 @@ import pyvicar
 # this script generates the case file for a flow past sphere at Re=200
 
 # if using certain features in the script, assert pyvicar version first
-# generally version a.b.x is backward supported for all x
-# attempts of feature change or deletion will be gathered till the next a.b+1.0
-# this assert is introduced starting from 1.0.1
-pyvicar.assert_api_version("1.0.1", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 # change this to the install position
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 dx = d / 20
-T = d / U
-Umax = 2 * U
+time_scale = d / velocity
+max_velocity = 2 * velocity
 
 # this defines a case directory ./tut_sphere,
 # one can also manually create folders and place this .py inside with Case(".")
 c = Case("tut_sphere")
 
 # one can simply set every single entry manually like
-# c.input.parallel.npx = npx, c.xgrid...., c.canonicalBody....
+# c.input.parallel.npx = npx, c.xgrid...., c.canonical_body....
 # but it is complex, coupled, prone to errors, and difficult to make a minimal starting test example,
 # so it is recommended to use the following pyvicar tools. inside each tool function,
 # pyvicar api simply first auto calculates and then does the same c.xxx.yyy.... settings
@@ -42,18 +39,18 @@ body, surf = c.append_sphere(d / 2, dx, gm.center)
 # note that body is defined after grid because the solver domain always starts at 0,0,0
 # and the position to place the body depends on how we define the domain and refine the grid
 
-c.set_inlet("x1", [U, 0, 0])
+c.set_inlet("x1", [velocity, 0, 0])
 
-c.set_re(re, U=U, L=d)  # U and L are needed since solver uses 1/nu
+c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale for 1/nu
 
-# U and dx are used to calculate cfl constraints
-# T is a time scale to base on, can be the period in oscillations or a characteristic time like here
-# nT is how many T times to run
+# velocity and dx are used to calculate cfl constraints
+# time_scale can be an oscillation period or a characteristic flow time
+# n_periods counts intervals of time_scale
 # other default values are
 # cfl_max=0.4, nsteps_unit=2000, nrestart_max=100, ndumps=50, divu_tol=1e-6, step_test=False
 # set step_test=True to run for only one step and dump to test
-# for an oscillation case setting T as period, one can typically leave args after nT default
-c.set_tstep(U=Umax, dx=dx, T=T, nT=10, nsteps_unit=10, ndumps=10, step_test=False)
+# for an oscillation case using the period as time_scale, one can typically leave args after n_periods default
+c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False)
 
 # partition is defined after grid because auto setter needs to read grid number to calc npx/npy
 # when calling without arguments c.set_partition(), default values are
@@ -76,13 +73,13 @@ c.write()
 # c.stat_tstep() is legal, but all stat prints are in 'N/A'
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 

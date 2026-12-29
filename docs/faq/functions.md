@@ -6,20 +6,20 @@ A high-level helper performs common calculations or conversions, then sets sever
 
 ## What does `c.set_re()` do?
 
-`c.set_re(re, U, L)` converts the requested Reynolds number to the solver's stored inverse kinematic viscosity value by setting:
+`c.set_re(re, velocity, length)` converts the requested Reynolds number to the solver's stored inverse kinematic viscosity value by setting:
 
 ```python
-c.input.timeStep.re = re / (U * L)
+c.input.time_step.re = re / (velocity * length)
 ```
 
-Pass the Reynolds number and the characteristic velocity `U` and length `L` that match the physical case. Related `c.stat_viscosity(...)` diagnostics can calculate and print Reynolds-number or wall-unit estimates using the supplied scales.
+Pass the characteristic velocity and length used to define the Reynolds number. Related `c.stat_viscosity(...)` diagnostics can calculate and print Reynolds-number or wall-unit estimates using the supplied scales.
 
 ## Which helpers configure flow, time stepping, grids, and geometry?
 
 ### Flow, timestep, and partition
 
 - `c.set_inlet(inlet, velocity)` sets a Dirichlet velocity condition at the named inlet and initializes the domain velocity from that vector.
-- `c.set_tstep(U, dx, T, ...)` chooses a timestep, step count, dump interval, restart interval, and Poisson residual tolerance using velocity, minimum grid spacing, and the time scale. Use the matching example for optional controls such as CFL limit, dump count, or one-step test mode.
+- `c.set_tstep(velocity, dx, time_scale, ...)` chooses a timestep, step count, dump interval, restart interval, and Poisson residual tolerance using velocity, minimum grid spacing, and the time scale. Use the matching example for optional controls such as CFL limit, dump count, or one-step test mode.
 - `c.set_partition(...)` estimates processor and node counts from the grid size and requested per-node/per-processor limits, sets the parallel decomposition, and configures the job task layout.
 - `c.set_partition_total(nproc)` sets the parallel decomposition for a specified total process count.
 
@@ -53,13 +53,13 @@ c.write()
 # Keep applicable diagnostics from the example, using this script's values.
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 
@@ -68,7 +68,7 @@ c.stat_partition()
 # c.sbatch()
 ```
 
-The diagnostic values `Umax`, `dx`, `T`, `U`, and `d` are from an example workflow. Define or substitute them using the new script's physical parameters; do not copy example variable names blindly. `c.bash()` runs the generated job script locally, while `c.sbatch()` submits it to SLURM. Keep both commented by default and do not execute either hook unless the user explicitly asks you to run or submit the job.
+The diagnostic values `max_velocity`, `dx`, `time_scale`, `velocity`, and `d` are from an example workflow. Define or substitute them using the new script's physical parameters; do not copy example variable names blindly. `c.bash()` runs the generated job script locally, while `c.sbatch()` submits it to SLURM. Keep both commented by default and do not execute either hook unless the user explicitly asks you to run or submit the job.
 
 ## How do I inspect a case and its configuration?
 

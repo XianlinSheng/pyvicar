@@ -1,12 +1,12 @@
 import pyvicar.tools.log as log
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import ObjPath, FullStatus, PostJob, bcast_if_multiblock, filter_fields
 
 
 class PrintFields(PostJob):
     def __init__(self, header, **kwargs):
         self.header = header
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -50,7 +50,7 @@ class ObjCleared:
         return False
 
 
-# if a job has no status outputs, jobname is never used
+# if a job has no status outputs, job_name is never used
 class Clear(PostJob):
     def __init__(self, *jobs):
         self.jobs = jobs
@@ -68,14 +68,14 @@ class Clear(PostJob):
         pass
 
     def frame_proc(self, st: FullStatus):
-        for jobpath in self.jobs:
-            if isinstance(jobpath, str):
-                st.f.clear_outputs(jobpath)
-            elif isinstance(jobpath, ObjPath):
-                st.f[jobpath] = ObjCleared()
+        for job_path in self.jobs:
+            if isinstance(job_path, str):
+                st.f.clear_outputs(job_path)
+            elif isinstance(job_path, ObjPath):
+                st.f[job_path] = ObjCleared()
             else:
                 raise TypeError(
-                    f"Unrecognized jobpath type, support str as jobname and ObjPath, got {type(jobpath)} '{jobpath}'"
+                    f"Unrecognized job_path type, support str as job_name and ObjPath, got {type(job_path)} '{job_path}'"
                 )
 
     def frame_end(self, st: FullStatus):
@@ -84,7 +84,7 @@ class Clear(PostJob):
 
 class Keep(PostJob):
     def __init__(self, **kwargs):
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),

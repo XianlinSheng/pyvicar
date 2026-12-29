@@ -19,13 +19,13 @@ c.write()
 
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": p.Umax, "dx": p.dx},
-    tdt={"T": p.T},
-    ndmp={"T": p.T},
+    cfl={"velocity": p.max_velocity, "dx": p.dx},
+    tdt={"time_scale": p.time_scale},
+    ndmp={"time_scale": p.time_scale},
 )
 c.stat_viscosity(
-    re={"U": p.U, "L": p.d},
-    yplus={"y": p.dx, "tau": {"U": p.U, "L": p.d}},
+    re={"velocity": p.velocity, "length": p.d},
+    yplus={"y": p.dx, "tau": {"velocity": p.velocity, "length": p.d}},
 )
 c.stat_partition()
 

@@ -1,57 +1,38 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV2Formatter
-
-mgCycleType = {"vcycle": 1, "wcycle": 2, "fcycle": 3}
+from pyvicar._format import Kv2Formatter
 
 
-class MultigridMethod(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV2Formatter(f)
-
-        self._children.xCycleType = Field("xCycleType", "vcycle", "", mgCycleType)
-        self._children.yCycleType = Field("yCycleType", "vcycle", "", mgCycleType)
-        self._children.zCycleType = Field("zCycleType", "vcycle", "", mgCycleType)
-
-        self._children.iterFinest = Field("iterFinest", 1)
-        self._children.iterInterInc = Field("iterInterInc", 0, "0 when linear increase")
-        self._children.iterCoarse = Field("iterCoarse", 1)
-
-        self._children.xChangeGridLevelN = Field(
-            "xChangeGridLevelN", False, "", Field.vmapPresets.bool2int
-        )
-        self._children.yChangeGridLevelN = Field(
-            "yChangeGridLevelN", False, "", Field.vmapPresets.bool2int
-        )
-        self._children.zChangeGridLevelN = Field(
-            "zChangeGridLevelN", False, "", Field.vmapPresets.bool2int
-        )
-
-        self._children.outputConvergence = Field(
-            "outputConvergence", False, "", Field.vmapPresets.bool2int
-        )
-        self._children.nCellCoarse = Field("nCellCoarse", 2)
-
-        self._finalize_init()
+class MultigridMethod(ConfiguredGroup, Writable):
+    formatter = Kv2Formatter
+    x_cycle_type = DefField("vcycle", {"vcycle": 1, "wcycle": 2, "fcycle": 3})
+    y_cycle_type = DefField("vcycle", {"vcycle": 1, "wcycle": 2, "fcycle": 3})
+    z_cycle_type = DefField("vcycle", {"vcycle": 1, "wcycle": 2, "fcycle": 3})
+    iter_finest = DefField(1)
+    iter_inter_inc = DefField(0, description="0 when linear increase")
+    iter_coarse = DefField(1)
+    x_change_grid_level_n = DefField(False, {False: 0, True: 1})
+    y_change_grid_level_n = DefField(False, {False: 0, True: 1})
+    z_change_grid_level_n = DefField(False, {False: 0, True: 1})
+    output_convergence = DefField(False, {False: 0, True: 1})
+    n_cell_coarse = DefField(2)
 
     def write(self):
-        self._formatter += self._children.xCycleType
-        self._formatter += self._children.yCycleType
-        self._formatter += self._children.zCycleType
+        self._formatter += self._children.x_cycle_type
+        self._formatter += self._children.y_cycle_type
+        self._formatter += self._children.z_cycle_type
         self._formatter.write()
 
-        self._formatter += self._children.iterFinest
-        self._formatter += self._children.iterInterInc
-        self._formatter += self._children.iterCoarse
+        self._formatter += self._children.iter_finest
+        self._formatter += self._children.iter_inter_inc
+        self._formatter += self._children.iter_coarse
         self._formatter.write()
 
-        self._formatter += self._children.xChangeGridLevelN
-        self._formatter += self._children.yChangeGridLevelN
-        self._formatter += self._children.zChangeGridLevelN
+        self._formatter += self._children.x_change_grid_level_n
+        self._formatter += self._children.y_change_grid_level_n
+        self._formatter += self._children.z_change_grid_level_n
         self._formatter.write()
 
-        self._formatter += self._children.outputConvergence
-        self._formatter += self._children.nCellCoarse
+        self._formatter += self._children.output_convergence
+        self._formatter += self._children.n_cell_coarse
         self._formatter.write()

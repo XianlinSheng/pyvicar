@@ -1,3 +1,4 @@
+from types import MappingProxyType
 import pandas as pd
 import json
 import numpy as np
@@ -101,6 +102,11 @@ class Report(Group, Dict, Readable):
         self._children.rows = Rows(self, name)
 
         self._finalize_init()
+
+    @property
+    def formats(self):
+        """Files discovered by read(), indexed by extension."""
+        return MappingProxyType(self._childrendict)
 
     def __delattr__(self, name):
         if name != "rows":
@@ -227,7 +233,7 @@ class Rows(List, Readable, Optional):
             self._childrenlist.append(row)
 
         if self._childrenlist:
-            self._startidx = self._childrenlist[0].idx
+            self._start_idx = self._childrenlist[0].idx
 
     def enable(self):
         if self:
@@ -246,19 +252,19 @@ class Rows(List, Readable, Optional):
         return len(self._childrenlist) > 0
 
     def row_by_dict(
-        self, seriesi, row, seriesi_col=False, seriesi_label="seriesi", **kwargs
+        self, series_idx, row, series_idx_col=False, series_idx_label="series_idx", **kwargs
     ):
-        path = self._path / f"{self._name}.{seriesi}.csv"
+        path = self._path / f"{self._name}.{series_idx}.csv"
 
         # convert to csv compatible (split vector)
         row = _dict_to_csv_row(row, **kwargs)
 
-        if seriesi_label in row:
+        if series_idx_label in row:
             raise KeyError(
-                f"Attempted to add a seriesi column, but the specified label already exists '{seriesi_label}': {row[seriesi_label]}"
+                f"Attempted to add a series_idx column, but the specified label already exists '{series_idx_label}': {row[series_idx_label]}"
             )
-        if seriesi_col:
-            row[seriesi_label] = seriesi
+        if series_idx_col:
+            row[series_idx_label] = series_idx
 
         pd.DataFrame([row]).to_csv(path, index=False)
 

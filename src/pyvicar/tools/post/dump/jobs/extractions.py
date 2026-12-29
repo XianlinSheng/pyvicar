@@ -1,10 +1,10 @@
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import ObjPath, FullStatus, PostJob
 
 
 class IsoSurf(PostJob):
-    def __init__(self, jobname, **kwargs):
-        self.kwargs = args.add_default(
+    def __init__(self, job_name, **kwargs):
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -17,10 +17,10 @@ class IsoSurf(PostJob):
             inplace=True,
             throw_unused=True,
         )
-        self.jobname = jobname
+        self.job_name = job_name
 
     def name(self) -> str:
-        return self.jobname
+        return self.job_name
 
     def global_begin(self, st: FullStatus):
         pass
@@ -52,8 +52,8 @@ class IsoSurf(PostJob):
 
 
 class Slice(PostJob):
-    def __init__(self, jobname, **kwargs):
-        self.kwargs = args.add_default(
+    def __init__(self, job_name, **kwargs):
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -66,10 +66,10 @@ class Slice(PostJob):
             inplace=True,
             throw_unused=True,
         )
-        self.jobname = jobname
+        self.job_name = job_name
 
     def name(self) -> str:
-        return self.jobname
+        return self.job_name
 
     def global_begin(self, st: FullStatus):
         if self.kwargs["origin_f"] is None:
@@ -92,12 +92,12 @@ class Slice(PostJob):
         )
 
         x1, x2, y1, y2, z1, z2 = mesh.bounds
-        origin = args.none_to_default(
+        origin = Args.none_to_default(
             origin, [(x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2]
         )
         slice = mesh.slice(origin=origin, normal=self.kwargs["normal"])
         if self.kwargs["clip"] is not None:
-            clip = args.none_to_default(clip, [x1, x2, y1, y2, z1, z2])
+            clip = Args.none_to_default(clip, [x1, x2, y1, y2, z1, z2])
             slice = slice.clip_box(clip, invert=False)
         st.f.set_outputs(self.name(), {"mesh": slice})
 

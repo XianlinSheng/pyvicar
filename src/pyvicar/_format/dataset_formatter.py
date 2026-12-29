@@ -8,9 +8,9 @@ class DatasetFormatter(Formatter):
     def __init__(self, f):
         Formatter.__init__(self, f)
 
-        self.tabN = 24  # tab of a row column
-        self.blankN = 1  # leave blank rows between two datasetget
-        self.printidx = False
+        self.tab_width = 24  # tab of a row column
+        self.blank_lines = 1  # leave blank rows between two datasetget
+        self.print_idx = False
 
     def write(self):
         f = self._f
@@ -31,15 +31,15 @@ class DatasetFormatter(Formatter):
 
             for rowi, row in enumerate(arr):
                 strlist = []
-                if self.printidx:
-                    strlist.append(f"{rowi + field.value.startidx:<{self.tabN - 1}}")
+                if self.print_idx:
+                    strlist.append(f"{rowi + field.value.start_idx:<{self.tab_width - 1}}")
                 for col in row:
-                    strlist.append(f"{col:<{self.tabN - 1}}")
+                    strlist.append(f"{col:<{self.tab_width - 1}}")
 
                 f.write(" ".join(strlist))
                 f.write("\n")
 
-            for _ in range(self.blankN):
+            for _ in range(self.blank_lines):
                 f.write("\n")
 
         self._clear_cache()

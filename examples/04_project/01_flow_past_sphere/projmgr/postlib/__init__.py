@@ -8,7 +8,7 @@ class FunctionNotFoundError(Exception):
     pass
 
 
-class MPIAsyncNotFoundError(Exception):
+class MpiAsyncNotFoundError(Exception):
     pass
 
 
@@ -42,7 +42,7 @@ def import_func(module_name: str):
         )
 
     if not hasattr(module, f"mpi_async"):
-        raise MPIAsyncNotFoundError(
+        raise MpiAsyncNotFoundError(
             f"Var 'mpi_async' not found in module '{module_name}', need to specify parallel behavior"
         )
 

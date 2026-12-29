@@ -53,14 +53,14 @@ def refine_grid(
         grid.enable()
     grid.nodes = x.grid[:, np.newaxis]
 
-    setattr(case.input.domain, f"{dir}gridUnif", "nonuniform")
-    setattr(case.input.domain, f"n{dir}", x.npoint)
+    setattr(case.input.domain, f"{dir}grid_unif", "nonuniform")
+    setattr(case.input.domain, f"n{dir}", x.n_points)
     setattr(case.input.domain, f"{dir}out", x.end)
 
 
 def uniform_grid_n(case, dir, l, n):
     dir = dir.lower()
-    setattr(case.input.domain, f"{dir}gridUnif", "uniform")
+    setattr(case.input.domain, f"{dir}grid_unif", "uniform")
     setattr(case.input.domain, f"n{dir}", n)
     setattr(case.input.domain, f"{dir}out", l)
 
@@ -71,8 +71,8 @@ def uniform_grid_dx(case, dir, l, dx):
 
 def grid_2d(case, dz):
     dz = clean_number(dz, sig_digits=2)
-    case.input.domain.nDim = 2
-    case.input.domain.zgridUnif = "uniform"
+    case.input.domain.n_dim = 2
+    case.input.domain.zgrid_unif = "uniform"
     case.input.domain.nz = 3
     case.input.domain.zout = dz * 2
 

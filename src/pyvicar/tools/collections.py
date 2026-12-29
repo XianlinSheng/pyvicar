@@ -1,6 +1,6 @@
-class struct:
+class Struct:
     def from_dict(input):
-        s = struct()
+        s = Struct()
         for k, v in input.items():
             setattr(s, k, v)
 

@@ -36,7 +36,7 @@ class MarkerList(List, Readable, Optional):
             self._case.path / "MarkerFiles", r"marker\.(\d+)\.vtm"
         )
         for i, file in enumerate(series):
-            marker = Marker(file.path, file.idxes[0], i + self._startidx)
+            marker = Marker(file.path, file.idxes[0], i + self._start_idx)
             self._append(marker)
 
         if series:
@@ -51,10 +51,10 @@ class MarkerList(List, Readable, Optional):
 
 
 class Marker:
-    def __init__(self, path, tstep, seriesi):
+    def __init__(self, path, tstep, series_idx):
         self._path = path
         self._tstep = tstep
-        self._seriesi = seriesi
+        self._series_idx = series_idx
 
     @property
     def path(self):
@@ -65,8 +65,8 @@ class Marker:
         return self._tstep
 
     @property
-    def seriesi(self):
-        return self._seriesi
+    def series_idx(self):
+        return self._series_idx
 
     def to_pyvista_multiblocks(self):
         import pyvista as pv

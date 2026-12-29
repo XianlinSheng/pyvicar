@@ -1,22 +1,89 @@
-from pyvicar._tree import Group
+from pyvicar.case.input.parallel import ParallelConfiguration
+from pyvicar.case.input.domain import ComputationalDomainConfiguration
+from pyvicar.case.input.bc import BoundaryConditions
+from pyvicar.case.input.pbc import PressureBoundaryConditions
+from pyvicar.case.input.time_step import TimeStepControl
+from pyvicar.case.input.hybridization import Hybridization
+from pyvicar.case.input.internal_boundary import InternalBoundary
+from pyvicar.case.input.ad import AdvectionDiffusionSolver
+from pyvicar.case.input.poisson import PoissonSolver
+from pyvicar.case.input.multigrid import MultigridMethod
+from pyvicar.case.input.les import Les
+from pyvicar.case.input.fea import Fea
+from pyvicar.case.input.wall_time import WallTime
+from pyvicar.case.input.misc import Misc
+from pyvicar.config import ConfiguredGroup, DefGroup
 from pyvicar.file import Writable
-from .linker.basics import BasicsLinker
+from pyvicar._format import write_banner
+from pyvicar.file import lazy_open
+from .mg_comments import write_mg_comment
 
 
-class Input(Group, Writable):
-    def __init__(self, path, def_list={}, config={}):
-        Group.__init__(self)
-        Writable.__init__(self)
+class Input(ConfiguredGroup, Writable):
+    parallel = DefGroup(ParallelConfiguration)
+    domain = DefGroup(ComputationalDomainConfiguration)
+    bc = DefGroup(BoundaryConditions)
+    pbc = DefGroup(PressureBoundaryConditions)
+    time_step = DefGroup(TimeStepControl)
+    hybridization = DefGroup(Hybridization)
+    ib = DefGroup(InternalBoundary)
+    ad = DefGroup(AdvectionDiffusionSolver)
+    poisson = DefGroup(PoissonSolver)
+    multigrid = DefGroup(MultigridMethod)
+    les = DefGroup(Les)
+    fea = DefGroup(Fea)
+    wall_time = DefGroup(WallTime)
+    misc = DefGroup(Misc, allowed=("modify_group", "new_group"))
 
-        BasicsLinker.def_path(self, path)
-
-        BasicsLinker.def_children(self, def_list=def_list, config=config)
-
-        self._finalize_init()
+    def __init__(self, path, *, definition=None):
+        self._path = path
+        super().__init__(lazy_open(path, "w"), definition=definition)
 
     def write(self):
         f = self._f
 
-        BasicsLinker.write_children(self)
+        write_banner(f, "Parallel Configuration (parallel)")
+        self.parallel.write()
+
+        write_banner(f, "Computational Domain Configuration (domain)")
+        self.domain.write()
+
+        write_banner(f, "Boundary Conditions (bc)")
+        self.bc.write()
+
+        write_banner(f, "Pressure Boundary Conditions (pbc)")
+        self.pbc.write()
+
+        write_banner(f, "Time Step Control (time_step)")
+        self.time_step.write()
+
+        write_banner(f, "Hybridization (hybridization)")
+        self.hybridization.write()
+
+        write_banner(f, "Internal Boundary (ib)")
+        self.ib.write()
+
+        write_banner(f, "Advection Diffusion Solver (ad)")
+        self.ad.write()
+
+        write_banner(f, "Poisson Solver (poisson)")
+        self.poisson.write()
+
+        write_banner(f, "Multigrid Method (multigrid)")
+        self.multigrid.write()
+
+        write_banner(f, "LES (les)")
+        self.les.write()
+
+        write_banner(f, "FEA (fea)")
+        self.fea.write()
+
+        write_banner(f, "Wall Time (wall_time)")
+        self.wall_time.write()
+
+        write_banner(f, "Version Specific Miscellaneous (misc)")
+        self.misc.write()
+
+        write_mg_comment(f)
 
         f.flush()

@@ -43,11 +43,11 @@ def create_isoq(
             grad = mesh.point_data[f"gradient"]
             grad = grad.reshape(-1, 3, 3)  # 3x3 tensor
             gradt = np.transpose(grad, (0, 2, 1))
-            S = 0.5 * (grad + gradt)
-            Omega = 0.5 * (grad - gradt)
+            strain = 0.5 * (grad + gradt)
+            rotation = 0.5 * (grad - gradt)
             # Q = 0.5 (‖Ω‖² - ‖S‖²)
             qfield = 0.5 * (
-                np.einsum("ijk,ijk->i", Omega, Omega) - np.einsum("ijk,ijk->i", S, S)
+                np.einsum("ijk,ijk->i", rotation, rotation) - np.einsum("ijk,ijk->i", strain, strain)
             )
 
     mesh.point_data["Q"] = qfield

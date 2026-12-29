@@ -1,4 +1,4 @@
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 from .basics import ObjPath, FullStatus, PostJob, bcast_if_multiblock, shcopy_mesh
 import numpy as np
 import pyvista as pv
@@ -9,7 +9,7 @@ import pyvista as pv
 class CalcQ(PostJob):
     def __init__(self, out_name, **kwargs):
         self.out_name = out_name
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -40,11 +40,11 @@ class CalcQ(PostJob):
             grad = mesh["gradient"]
             grad = grad.reshape(-1, 3, 3)  # 3x3 tensor
             gradt = np.transpose(grad, (0, 2, 1))
-            S = 0.5 * (grad + gradt)
-            Omega = 0.5 * (grad - gradt)
+            strain = 0.5 * (grad + gradt)
+            rotation = 0.5 * (grad - gradt)
             # Q = 0.5 (‖Ω‖² - ‖S‖²)
             qfield = 0.5 * (
-                np.einsum("ijk,ijk->i", Omega, Omega) - np.einsum("ijk,ijk->i", S, S)
+                np.einsum("ijk,ijk->i", rotation, rotation) - np.einsum("ijk,ijk->i", strain, strain)
             )
 
             meshin[self.out_name] = qfield
@@ -58,7 +58,7 @@ class CalcQ(PostJob):
 class CalcVor(PostJob):
     def __init__(self, out_name, **kwargs):
         self.out_name = out_name
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -96,7 +96,7 @@ class CalcVor(PostJob):
 
 class CalcNabla(PostJob):
     def __init__(self, **kwargs):
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -154,7 +154,7 @@ class CalcFunc(PostJob):
         self.out_name = out_name
         self.names = names
         self.f = f
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -196,7 +196,7 @@ class CalcFunc(PostJob):
 class CalcNondimVec(PostJob):
     def __init__(self, out_name, **kwargs):
         self.out_name = out_name
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -234,7 +234,7 @@ class CalcNondimVec(PostJob):
 class CalcNondimP(PostJob):
     def __init__(self, out_name, **kwargs):
         self.out_name = out_name
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "mesh"),
@@ -294,7 +294,7 @@ class CalcNondimP(PostJob):
 
 class CalcNormal(PostJob):
     def __init__(self, **kwargs):
-        self.kwargs = args.add_default(
+        self.kwargs = Args.add_default(
             kwargs,
             {
                 "mesh": ObjPath("read", "bodies"),

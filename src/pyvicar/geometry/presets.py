@@ -74,10 +74,10 @@ def create_plane(uxyz, vxyz, dx, xyz0=None, file=None):
     uws = np.stack((us, ws)).T
     uwv, conn = Spanned2DCurve.from_2d_xy(uws, nv + 1, lv / nv, cycled=False).to_numpy()
 
-    A = np.hstack((uxyz[:, None] / lu, vxyz[:, None] / lv))
+    basis = np.hstack((uxyz[:, None] / lu, vxyz[:, None] / lv))
 
     uv = uwv[:, [0, 2]]
-    xyz = np.einsum("ij,kj->ki", A, uv)
+    xyz = np.einsum("ij,kj->ki", basis, uv)
 
     if xyz0 is not None:
         xyz += np.asarray(xyz0)[None, :]

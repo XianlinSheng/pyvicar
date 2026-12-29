@@ -36,10 +36,13 @@ class MajorPostTests(unittest.TestCase):
             import_addons(self.root)
         (modules / "subdir").rmdir()
         (modules / "1.2.3.lua").touch()
+        folder = self.root / "lib/pyvicar_addons/src/pyvicar_addons/case"
+        folder.mkdir(parents=True)
+        (folder / "case.yaml").write_text("{}")
         addon = Mock()
         addon.min_api_version.return_value = "1.0.0"
         addon.max_api_version.return_value = "3.0.0"
-        with patch("pyvicar.addons_importer.importlib.import_module", return_value=addon):
+        with patch("pyvicar.addons_importer._load_package", return_value=addon):
             _, paths = import_addons(self.root)
         self.assertEqual(paths.version, "1.2.3")
         (modules / "other").touch()
@@ -63,7 +66,7 @@ class MajorPostTests(unittest.TestCase):
         script = path.read_text()
         self.assertIn("#SBATCH --output=log.out", script)
         self.assertIn("#SBATCH --error=log.err", script)
-        self.assertTrue(job.condaDeactivate.value)
+        self.assertTrue(job.conda_deactivate.value)
         self.assertIn("conda deactivate", script)
         modules = "module purge\nmodule use '/my modules'\nmodule load vicar3d/common\n"
         self.assertEqual(script.count(modules), 1)
@@ -71,7 +74,7 @@ class MajorPostTests(unittest.TestCase):
         self.assertLess(script.index(modules), script.index("mpirun"))
         case.name, case.nproc, case.runpath = "new", 8, "/new path/solver"
         job.output, job.error = "stdout", "stderr"
-        job.condaDeactivate = False
+        job.conda_deactivate = False
         job.write()
         script = path.read_text()
         self.assertEqual(script.count("#!/bin/bash"), 1)
@@ -91,7 +94,7 @@ class MajorPostTests(unittest.TestCase):
 
     def test_local_bash_runs_job_in_case_directory(self):
         case = Case(self.root / "case with spaces")
-        with patch("pyvicar.case.linker.basics.subprocess.run") as run:
+        with patch("pyvicar.case.case.subprocess.run") as run:
             case.bash()
         run.assert_called_once_with(["bash", "job"], cwd=case.path, check=True)
 

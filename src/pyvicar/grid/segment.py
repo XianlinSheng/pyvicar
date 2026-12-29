@@ -18,16 +18,16 @@ def newton_iter(f, x0, maxiter=50, tol=1e-6):
 # a0 + a0q + a0q^2 + ... + a0q^{n-1} = a0(1-q^n)/(1-q) = length
 def find_n_growth_rate(a0, length, q0):
     # n = log_q(length / a0 * (q-1) + 1)
-    N = np.ceil(np.log(length / a0 * (q0 - 1) + 1) / np.log(q0))
+    n = np.ceil(np.log(length / a0 * (q0 - 1) + 1) / np.log(q0))
 
     # solve q in (q^N-1)/(q-1) - length/a0 == 0
     def fdf(q):
-        fx = (q**N - 1) / (q - 1) - length / a0
-        dfx = N * q**N / q / (q - 1) - (q**N - 1) / (q - 1) ** 2
+        fx = (q**n - 1) / (q - 1) - length / a0
+        dfx = n * q**n / q / (q - 1) - (q**n - 1) / (q - 1) ** 2
 
         return fx, dfx
 
-    return int(N), newton_iter(fdf, q0)
+    return int(n), newton_iter(fdf, q0)
 
 
 def next_restricted_num(n, allowed):
@@ -73,32 +73,32 @@ class Segment:
         return self.grid[-1]
 
     @property
-    def startdx(self):
+    def start_dx(self):
         return self.grid[1] - self.grid[0]
 
     @property
-    def enddx(self):
+    def end_dx(self):
         return self.grid[-1] - self.grid[-2]
 
     @property
-    def npoint(self):
+    def n_points(self):
         return self.grid.shape[0]
 
     def uniform_dx(start, end, dx):
         return Segment(grid=np.arange(start, end + dx, dx))
 
-    def uniform_N(start, end, N):
-        dx = (end - start) / N
+    def uniform_n(start, end, n):
+        dx = (end - start) / n
         return Segment(grid=np.arange(start, end + dx, dx))
 
     def grow_toward_left(rterminal, lend, growthrate):
         length = rterminal.start - lend
-        a0 = rterminal.startdx
+        a0 = rterminal.start_dx
 
         # N of segment
-        N, q = find_n_growth_rate(a0, length, growthrate)
+        n, q = find_n_growth_rate(a0, length, growthrate)
 
-        seg = Segment(np.zeros(N + 1))
+        seg = Segment(np.zeros(n + 1))
         seg.grid[0] = lend
         seg.grid[-1] = rterminal.start
         dx = a0
@@ -106,7 +106,7 @@ class Segment:
         # ^           ^
         # lend        rterminal
         # N = 4, set 3(-2) to 1(-4), total 3 points
-        for i in range(N - 1):
+        for i in range(n - 1):
             seg.grid[-i - 2] = seg.grid[-i - 1] - dx
             dx *= q
 
@@ -114,12 +114,12 @@ class Segment:
 
     def grow_toward_right(lterminal, rend, growthrate):
         length = rend - lterminal.end
-        a0 = lterminal.enddx
+        a0 = lterminal.end_dx
 
         # N of segment
-        N, q = find_n_growth_rate(a0, length, growthrate)
+        n, q = find_n_growth_rate(a0, length, growthrate)
 
-        seg = Segment(np.zeros(N + 1))
+        seg = Segment(np.zeros(n + 1))
         seg.grid[0] = lterminal.end
         seg.grid[-1] = rend
         dx = a0
@@ -127,7 +127,7 @@ class Segment:
         # ^           ^
         # lterminal   rend
         # N = 4, set 1 to 3, total 3 points
-        for i in range(N - 1):
+        for i in range(n - 1):
             seg.grid[i + 1] = seg.grid[i] + dx
             dx *= q
 
@@ -144,11 +144,11 @@ class Segment:
     # del4 operator, relax < 3/4 to be stable
     def smooth(self, lslope=None, rslope=None, iter=10, relax=0.5):
         padded = np.pad(self.grid, 1)
-        C = slice(2, -2, None)
-        W1 = slice(1, -3, None)
-        W2 = slice(None, -4, None)
-        E1 = slice(3, -1, None)
-        E2 = slice(4, None, None)
+        center = slice(2, -2, None)
+        west_1 = slice(1, -3, None)
+        west_2 = slice(None, -4, None)
+        east_1 = slice(3, -1, None)
+        east_2 = slice(4, None, None)
 
         def set_left_d2(x):
             x[0] = (20 * x[1] - 6 * x[2] - 4 * x[3] + x[4]) / 11
@@ -175,17 +175,17 @@ class Segment:
         for _ in range(iter):
             set_left(padded)
             set_right(padded)
-            padded[C] = (1 - relax) * padded[C] + relax * (
-                4 * (padded[W1] + padded[E1]) - padded[W2] - padded[E2]
+            padded[center] = (1 - relax) * padded[center] + relax * (
+                4 * (padded[west_1] + padded[east_1]) - padded[west_2] - padded[east_2]
             ) / 6
 
-        self.grid[1:-1] = padded[C]
+        self.grid[1:-1] = padded[center]
         return self
 
     def resample(self, n=None, prime_comb=[2, 3]):
         if n is None:
-            n = next_restricted_num(self.npoint - 1, prime_comb) + 1
-        i_old = np.linspace(0, 1, self.npoint)
+            n = next_restricted_num(self.n_points - 1, prime_comb) + 1
+        i_old = np.linspace(0, 1, self.n_points)
         i_new = np.linspace(0, 1, n)
 
         interpolator = interp1d(i_old, self.grid, kind="cubic")

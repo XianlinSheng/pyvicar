@@ -1,6 +1,6 @@
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from pyvicar.tools.miscellaneous import args
+from pyvicar.tools.miscellaneous import Args
 
 
 def font_sizes_l():
@@ -54,7 +54,7 @@ def font_math(usetex=False):
 
 
 def set_default(kwargs={}):
-    kwargs = args.add_default(
+    kwargs = Args.add_default(
         kwargs,
         {
             "figure.dpi": 100,

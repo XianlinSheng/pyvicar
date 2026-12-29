@@ -15,7 +15,7 @@ class TextureNone(TextureBase):
 
 
 @dataclass
-class TexturePBR(TextureBase):
+class TexturePbr(TextureBase):
     metallic: float
     roughness: float
     diffuse: float
@@ -52,7 +52,7 @@ class Texture:
 
     @staticmethod
     def pbr(metallic=0.4, roughness=0.2, diffuse=1):
-        return TexturePBR(metallic, roughness, diffuse)
+        return TexturePbr(metallic, roughness, diffuse)
 
     @staticmethod
     def specular(specular=0.6, specular_power=60, diffuse=1, ambient=0.1):

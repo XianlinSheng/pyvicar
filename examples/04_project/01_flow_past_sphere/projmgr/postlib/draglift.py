@@ -3,7 +3,7 @@ import pyvicar.tools.matplotlib as pvmpl
 import matplotlib.pyplot as plt
 from pyvicar.tools.post.time import stat, prepend_fill
 
-pyvicar.assert_api_version("1.0.2", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 pvmpl.set_default(pvmpl.font_sizes_l())
 
@@ -11,14 +11,14 @@ mpi_async = True
 
 
 def post_draglift(p):
-    c = p.Case(p.name)
+    c = p.case_cls(p.name)
     c.draglift.read()
 
     # CASE CHECK: series processings
     # dl = c.draglift.proc()
 
     dl = c.draglift.proc(
-        cut=[p.T, None],
+        cut=[p.time_scale, None],
         sum_force=True,
         sum_moment=False,
         sum_power=False,
@@ -31,11 +31,11 @@ def post_draglift(p):
 
     # CASE CHECK: what curves to plot and configs
     # cx has already 1/2 divided in the solver
-    A = p.d**2
-    cx = dl.cx[0] / A
-    cy = dl.cy[0] / A
-    cz = dl.cz[0] / A
-    tau = dl.time / p.T
+    area = p.d**2
+    cx = dl.cx[0] / area
+    cy = dl.cy[0] / area
+    cz = dl.cz[0] / area
+    tau = dl.time / p.time_scale
     ax.plot(tau, cx, label="CX")
     ax.plot(tau, cy, label="CY")
     ax.plot(tau, cz, label="CZ")
@@ -61,9 +61,9 @@ def post_draglift(p):
 
     c.create_csv_dataframe(
         {
-            "cx": prepend_fill(cx, c.draglift.nseries, 0),
-            "cy": prepend_fill(cy, c.draglift.nseries, 0),
-            "cz": prepend_fill(cz, c.draglift.nseries, 0),
+            "cx": prepend_fill(cx, c.draglift.n_series, 0),
+            "cy": prepend_fill(cy, c.draglift.n_series, 0),
+            "cz": prepend_fill(cz, c.draglift.n_series, 0),
         },
         "dl",
     )

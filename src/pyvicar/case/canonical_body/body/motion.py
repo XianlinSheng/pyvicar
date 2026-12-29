@@ -1,46 +1,34 @@
-from pyvicar._tree import Group, Field
+from pyvicar.config import ConfiguredGroup, DefField
 from pyvicar.file import Writable
-from pyvicar._format import KV1Formatter
+from pyvicar._format import Kv1Formatter
 
 
-class Motion(Group, Writable):
-    def __init__(self, f):
-        Group.__init__(self)
-        Writable.__init__(self)
-        self._formatter = KV1Formatter(f)
-
-        self._children.vxCentTrans = Field("vxCentTrans", 0.0)
-        self._children.vyCentTrans = Field("vyCentTrans", 0.0)
-        self._children.vzCentTrans = Field("vzCentTrans", 0.0)
-
-        self._children.ampx = Field("ampx", 0.0)
-        self._children.ampy = Field("ampy", 0.0)
-        self._children.ampz = Field("ampz", 0.0)
-
-        self._children.freqx = Field("freqx", 0.0)
-        self._children.freqy = Field("freqy", 0.0)
-        self._children.freqz = Field("freqz", 0.0)
-
-        self._children.angvx = Field("angvx", 0.0)
-        self._children.angvy = Field("angvy", 0.0)
-        self._children.angvz = Field("angvz", 0.0)
-
-        self._children.phase = Field("phase", 0.0)
-
-        self._children.ampangx = Field("ampangx", 0.0)
-        self._children.ampangy = Field("ampangy", 0.0)
-        self._children.ampangz = Field("ampangz", 0.0)
-
-        self._children.freqangx = Field("freqangx", 0.0)
-        self._children.freqangy = Field("freqangy", 0.0)
-        self._children.freqangz = Field("freqangz", 0.0)
-
-        self._finalize_init()
+class Motion(ConfiguredGroup, Writable):
+    formatter = Kv1Formatter
+    vx_cent_trans = DefField(0.0)
+    vy_cent_trans = DefField(0.0)
+    vz_cent_trans = DefField(0.0)
+    ampx = DefField(0.0)
+    ampy = DefField(0.0)
+    ampz = DefField(0.0)
+    freqx = DefField(0.0)
+    freqy = DefField(0.0)
+    freqz = DefField(0.0)
+    angvx = DefField(0.0)
+    angvy = DefField(0.0)
+    angvz = DefField(0.0)
+    phase = DefField(0.0)
+    ampangx = DefField(0.0)
+    ampangy = DefField(0.0)
+    ampangz = DefField(0.0)
+    freqangx = DefField(0.0)
+    freqangy = DefField(0.0)
+    freqangz = DefField(0.0)
 
     def write(self):
-        self._formatter += self._children.vxCentTrans
-        self._formatter += self._children.vyCentTrans
-        self._formatter += self._children.vzCentTrans
+        self._formatter += self._children.vx_cent_trans
+        self._formatter += self._children.vy_cent_trans
+        self._formatter += self._children.vz_cent_trans
         self._formatter.splittext = "|-motion"
         self._formatter.write()
         self._formatter.splittext = " |-"

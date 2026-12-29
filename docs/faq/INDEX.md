@@ -10,6 +10,9 @@ Use this index to find task-focused guidance for writing Python scripts with `py
 
 ## Settings
 
+- [Python names in 2.0](python-names.md)
+- [Case field migration table](case-names.md)
+
 - [How are settings organized?](settings.md#how-are-settings-organized)
 - [How do I find available settings and valid options?](settings.md#how-do-i-find-available-settings-and-valid-options)
 - [Which Case class and solver installation should I use?](settings.md#which-case-class-and-solver-installation-should-i-use)

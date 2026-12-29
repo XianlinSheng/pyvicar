@@ -1,0 +1,7 @@
+path: addon.case.components.FsiBody
+children:
+  general:
+    type: modify_group
+    config:
+      children:
+        motion_type: {type: modify_field, config: {modify_vmap: {ib2: 14}}}

@@ -7,7 +7,7 @@ from .field import (
     FieldComputeScalar,
     FieldScalar,
     FieldVector,
-    FieldVectorVORFromVEL,
+    FieldVectorVorFromVel,
     VecComp,
 )
-from .texture import Texture, TextureBase, TextureNone, TexturePBR
+from .texture import Texture, TextureBase, TextureNone, TexturePbr

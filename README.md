@@ -63,7 +63,7 @@ either manually when installing the shipped binary distribution
 or thru provided CMake arguments when compiling from source code.
 Each installation must include exactly one version-named module file in
 `etc/modulefiles/vicar3d/`. Generated jobs deactivate Conda by default.
-Set `c.job.condaDeactivate = False` to skip that step. Every job then runs
+Set `c.job.conda_deactivate = False` to skip that step. Every job then runs
 `module purge`, `module use` and `module load` in that order before launching MPI.
 Slurm writes standard output and errors to `log.out` and `log.err` by default.
 Running `c.bash()` locally leaves both streams attached to the terminal.
@@ -216,15 +216,15 @@ and physical parameters being transformed.
 from pyvicar.case import Case
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 dx = d / 20
 
 c = Case("case_folder_path")
 gm = c.create_grid(l0=d, dx=dx)
 body, surf = c.append_sphere(d / 2, dx, gm.center)
-c.set_inlet("x1", [U, 0, 0])
-c.set_re(re, U=U, L=d)
+c.set_inlet("x1", [velocity, 0, 0])
+c.set_re(re, velocity=velocity, length=d)
 
 c.write()
 </pre>
@@ -247,15 +247,15 @@ import pyvicar
 Case = pyvicar.import_case("your/path/to/distribution")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 dx = d / 20
 
 c = Case("case_folder_path")
 gm = c.create_grid(l0=d, dx=dx)
 body, surf = c.append_sphere(d / 2, dx, gm.center)
-c.set_inlet("x1", [U, 0, 0])
-c.set_re(re, U=U, L=d)
+c.set_inlet("x1", [velocity, 0, 0])
+c.set_re(re, velocity=velocity, length=d)
 
 c.write()
 </pre>
@@ -267,11 +267,13 @@ or the support relies on features too old or too new in this pyvicar framework.
 Different distributions may vary in the available options 
 of the entries, may provide additional models or features, 
 and tool functions too.
-However, note that one can ONLY use either built-in default layout
-or an imported distribution during the runtime of entire python program.
-Dynamic switch is allowed as long as the program is based on only one.
-Furthermore, since the built-in Case is not linked to any distributed binaries,
-it cannot be run using:
+Each class returned by `import_case(prefix)` retains its own solver and defaults.
+You can use multiple installations in one process. See the
+[Common and GPU profiles](examples/05_addons/README.md) for the required
+`pyvicar_addons/case/case.yaml` profile, and the
+[2.0 naming guide](docs/faq/python-names.md) and [case field table](docs/faq/case-names.md) for updated scripts.
+
+The built-in Case can generate inputs without a solver installation.
 <pre>
 from pyvicar.case import Case
 c = Case("case_folder_path")

@@ -8,22 +8,22 @@ import numpy as np
 # effective flow pitch at max vel = atan(2*pi*f*A/U) = atan(pi*St)
 # effective aoa = eff. flow pitch - aoa amp
 
-pyvicar.assert_api_version("1.0.1", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 Case = pyvicar.import_case("~/opt/ViCar3D/versions/common")
 
 d = 1
-U = 1
+velocity = 1
 re = 200
 st = 0.2
-A = d / 2
-f = st * U / A / 2
-T = 1 / f
-vamp = 2 * np.pi * f * A
+amplitude = d / 2
+f = st * velocity / amplitude / 2
+time_scale = 1 / f
+vamp = 2 * np.pi * f * amplitude
 alpha_amp = 30
 alpha_amp_rad = np.radians(alpha_amp)
 alpha_vamp = 2 * np.pi * f * alpha_amp_rad
-Umax = np.sqrt((2 * U) ** 2 + vamp**2)
+max_velocity = np.sqrt((2 * velocity) ** 2 + vamp**2)
 dx = d / 20
 
 c = Case("tut_plane_heavepitch")
@@ -35,16 +35,16 @@ gm = GridModel.create(
     grow=[[1.4, 1.02], 1.4, 1.4],
 )
 
-gm.refl[2, :] += A / d
+gm.refl[2, :] += amplitude / d
 
 c.apply_grid_model(gm, dx=dx)
 
 uxyz = np.array([0, -d, 0])
 vxyz = d * np.array([1, 0, 0])
 cxyz = (uxyz + vxyz) / 2
-xyz0 = gm.center - cxyz - [0, 0, A]
+xyz0 = gm.center - cxyz - [0, 0, amplitude]
 body, surf = c.append_plane(uxyz, vxyz, dx, xyz0)
-body.general.motionType = "forced"
+body.general.motion_type = "forced"
 body.motion.ampz = vamp
 body.motion.freqz = f
 body.motion.phase = 90  # starts at the beginning of upstroke, vang at +amp decreasing
@@ -55,14 +55,14 @@ body.position.centx = xyz0[0]
 body.position.centy = xyz0[1]
 body.position.centz = xyz0[2]
 
-c.set_inlet("x1", [U, 0, 0])
+c.set_inlet("x1", [velocity, 0, 0])
 
-c.set_re(re, U=U, L=d)  # U and L are needed since solver uses 1/nu
+c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale for 1/nu
 
 # for periodic case a cycle typically must contain n*100 steps,
 # on fine mesh like >=d/80 one can set 2000
 # (optional, only to make a good tstep number like 2000-4000-6000 rather than 1700-3400-5100)
-c.set_tstep(U=Umax, dx=dx, T=T, nT=3, nsteps_unit=100, ndumps=50, step_test=False)
+c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=3, nsteps_unit=100, ndumps=50, step_test=False)
 
 c.set_partition(nproc_node=16, nnode_max=1)
 
@@ -75,13 +75,13 @@ c.write()
 
 c.stat_grid()
 c.stat_tstep(
-    cfl={"U": Umax, "dx": dx},
-    tdt={"T": T},
-    ndmp={"T": T},
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
 )
 c.stat_viscosity(
-    re={"U": U, "L": d},
-    yplus={"y": dx, "tau": {"U": U, "L": d}},
+    re={"velocity": velocity, "length": d},
+    yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
 

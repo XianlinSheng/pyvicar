@@ -1,8 +1,8 @@
 import pyvicar
-from pyvicar.tools.collections import struct
+from pyvicar.tools.collections import Struct
 from pyvicar.grid import GridModel
 
-pyvicar.assert_api_version("1.0.1", "3.0.0")
+pyvicar.assert_api_version("2.0.0", "3.0.0")
 
 
 def make_params(
@@ -17,7 +17,7 @@ def make_params(
     step_test=False,  # run for only one time step
     body_test=False,  # very lightweight job runnable locally
 ):
-    p = struct()
+    p = Struct()
 
     p.platform = platform
     p.version = version
@@ -30,7 +30,7 @@ def make_params(
     p.step_test = step_test
     p.body_test = body_test
 
-    p.Case = pyvicar.import_case(f"~/opt/ViCar3D/versions/{version}")
+    p.case_cls = pyvicar.import_case(f"~/opt/ViCar3D/versions/{version}")
 
     p.d = 1
 
@@ -46,12 +46,12 @@ def make_params(
         grow=[[1.4, 1.02], 1.4, 1.4],
     )
 
-    p.U = 1  # inlet velocity
-    p.T = p.d / p.U
-    p.f = 1 / p.T
+    p.velocity = 1  # inlet velocity
+    p.time_scale = p.d / p.velocity
+    p.f = 1 / p.time_scale
 
     p.dx = p.d / p.d_by_dx
 
-    p.Umax = 2 * p.U
+    p.max_velocity = 2 * p.velocity
 
     return p
