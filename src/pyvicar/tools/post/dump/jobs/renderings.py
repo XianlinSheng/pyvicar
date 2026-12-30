@@ -68,13 +68,13 @@ class Plot(PostJob):
                 if isinstance(field, lb.FieldVector):
                     vec = mesh[field.name]
                     match field.component:
-                        case lb.VecComp.X:
+                        case lb.VecComp.x:
                             comp = vec[:, 0]
-                        case lb.VecComp.Y:
+                        case lb.VecComp.y:
                             comp = vec[:, 1]
-                        case lb.VecComp.Z:
+                        case lb.VecComp.z:
                             comp = vec[:, 2]
-                        case lb.VecComp.MAG:
+                        case lb.VecComp.mag:
                             comp = np.linalg.norm(vec, axis=1)
                     comp_name = field.full_name()
                     mesh[comp_name] = comp

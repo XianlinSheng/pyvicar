@@ -129,6 +129,25 @@ class MajorPostTests(unittest.TestCase):
                 self.assertFalse(hasattr(dump, f"create_{name}_video"))
 
     @unittest.skipUnless(find_spec("pyvista"), "requires the post extra")
+    def test_plot_vector_components(self):
+        import numpy as np
+        import pyvista as pv
+        from pyvicar.tools.post.dump import Color, Field, jobs
+
+        mesh = pv.Plane(i_resolution=1, j_resolution=1)
+        mesh["VEL"] = np.tile([2.0, 3.0, 6.0], (mesh.n_points, 1))
+        status = jobs.FullStatus(jobs.Status(), jobs.Status())
+        status.f.set_outputs("loop", {"iframe": 0})
+        status.f.set_outputs("read", {"mesh": mesh})
+        with patch("pyvicar.tools.post.dump.jobs.renderings.pv.Plotter"):
+            for component, expected in (("x", 2), ("y", 3), ("z", 6), ("mag", 7)):
+                with self.subTest(component=component):
+                    field = Field.vector("VEL", component)
+                    layer = {"mesh": jobs.ObjPath("read", "mesh"), "color": Color.field(field)}
+                    jobs.Plot(Case(self.root), layer).frame_proc(status)
+                    np.testing.assert_allclose(mesh[f"VEL({component.upper()})"], expected)
+
+    @unittest.skipUnless(find_spec("pyvista"), "requires the post extra")
     def test_compact_post_with_one_frame(self):
         from pyvicar.tools import mpi
         from pyvicar.tools.post.dump import jobs
