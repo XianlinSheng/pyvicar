@@ -144,11 +144,11 @@ this is the first thing to check espcially mpirun or python mpi import throws so
 
 
 ## Install
-Once the dependencies are handled, installing pyvicar is simply a pip install:
+Check out the branch or [release tag](https://github.com/XianlinSheng/pyvicar/tags)
+you want to install. From the repository root, run
+
 ```bash
-git clone https://github.com/XianlinSheng/pyvicar.git --branch v1.0.3 # or other release tag
-cd pyvicar
-pip install . # or python -m pip install .
+python -m pip install .
 ```
 Now one can copy the examples/01_geometry/01_sphere.py to a test folder
 and run it after changing the pyvicar.import_case(...) line to the path where ViCar3D backend is installed.

@@ -64,6 +64,15 @@ git diff --check
   that version. Preserve the example guards and checkout version. Report which
   build and profiles were tested and any checks that could not run.
 
+## Release verification
+
+Before publishing a release, run the [ViCar Versioning checks](skills/vicar-versioning/SKILL.md)
+and verify that `[project].version` in [pyproject.toml](pyproject.toml) and
+`pyvicar.api_version()` in [addons_importer.py](src/pyvicar/addons_importer.py)
+both match the intended tag without its `v` prefix. Install the candidate wheel
+in a clean environment and confirm that `importlib.metadata.version("pyvicar")`
+and `str(pyvicar.api_version())` both report that version.
+
 <!-- vicar-versioning:begin -->
 ## ViCar Versioning
 

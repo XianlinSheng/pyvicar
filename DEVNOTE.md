@@ -1,3 +1,4 @@
+- **Changed** The package version and `pyvicar.api_version()` now report `2.0.0`. Use `pyvicar.assert_api_version("2.0.0", "3.0.0")` for scripts that require the 2.x API.
 - **Changed** Install `pyvicar[post]` for PyVista and FFmpeg support and `pyvicar[mpi]` for MPI. Serial jobs can run without MPI. Under an MPI launcher, use `pyvicar.tools.mpi.get_mpi()` to access mpi4py and `comm()` for the communicator.
 - **Changed** Case directories are created on write. Call `c.mkdir_all()` before writing other files there. Reading a missing case raises `CasePathError`.
 - **Changed** Load meshes with `TriSurface.from_file(path, start_idx=1)`. STL and OBJ loading use Trimesh vertex merging. Remove the former STL `tol` argument and pass `start_idx` by name. The standalone `stl_reader` module was removed.

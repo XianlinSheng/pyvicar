@@ -9,7 +9,7 @@ from packaging.version import Version
 
 
 def api_version():
-    return Version("1.0.3")
+    return Version("2.0.0")
 
 
 def assert_api_version(ver_min, ver_max):
