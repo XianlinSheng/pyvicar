@@ -1,0 +1,4 @@
+interface:
+  display_name: "ViCar Versioning"
+  short_description: "Manage ViCar development notes and SemVer releases"
+  default_prompt: "Use $vicar-versioning to review the current branch for compatibility and note consistency."

@@ -127,9 +127,62 @@ Human-readable solver labels follow Python names.
   Add old-to-new usage to the development notes. Run unit tests, case generation
   with both solver add-ons, postprocessing examples and the sphere project
   `dumpjobs` workflow. Check a minimal install separately from post and MPI extras.
-- [ ] Once the 2.0.0 API stabilizes, update the external `pyvicar` skill
-  (`SKILL.md` and its references). Revise the 1.x version guard, migrate
-  examples to [snake_case settings](docs/faq/case-names.md), and replace
-  linker lookup instructions with the required `case.yaml` profile and
-  Python components. Document using multiple installations in one process.
-  Verify the revised examples against Common and GPU with a 2.0.0 build.
+- [x] Bring both skills into `skills/`. Update the [pyvicar skill](skills/pyvicar/SKILL.md)
+  for YAML profiles, multiple installations, snake_case, job writing and
+  compact postprocessing. Exercise Common and GPU in an isolated 2.0 build.
+- [ ] Recheck skill examples after any remaining 2.0 API changes, especially
+  the planned postprocessing and plotting refactors.
+
+## 6. Follow up on issues found while testing the pyvicar skill
+
+Recheck on 2.0 before closing each item. IDs match the original 1.0.3 bug
+register. Add regression tests for confirmed defects.
+
+### Reproduced on 1.0.3
+
+- [ ] B10. Make `show_grid` copy connectivity before rebasing. Previewing
+  must leave surface indices and subsequent case output unchanged.
+- [ ] B01. Include intervals crossing MPI partitions in `TimeAvg`. Match
+  serial duration and means even with empty or single-frame ranks.
+- [ ] B02. Keep out-of-range time windows empty in `slice_by_t` and
+  preserve half-open bounds.
+- [ ] B03. Preserve original vertex IDs in `point_spacing`. Compare Gaussian
+  sampling widths with the source triangle adjacency.
+- [ ] B04. Sum body forces in a separate accumulator. Support read-only arrays
+  and preserve each source series.
+- [ ] B05. Refresh drag/lift records without duplicating bodies on reread.
+- [ ] B06. Reject the first out-of-range triangle index for both index bases.
+- [ ] B07. Make `uniform_grid_dx` pass an integer node count, handle roundoff
+  at exact ratios and define behavior for nonintegral lengths.
+- [ ] B08. Recover the supplied pose at every periodic spline knot and wrap.
+- [ ] B09. Prevent floating-point endpoint rounding from adding a uniform cell.
+
+### Findings from code review requiring targeted tests
+
+- [ ] B11. Honor the requested Butterworth filter order and compare with SciPy.
+- [ ] B12. Include nonzero `phi_min` in `SweepDensity` bin centers.
+- [ ] B13. Call the first compact reader's `global_begin` exactly once.
+- [ ] B14. Read optional `Slice` clipping bounds before use and check both paths.
+
+### Reproduced on the 2.0 development build
+
+- [ ] B15. Handle short bands in `refine_grid`. A segment with fewer than
+  three intervals can raise `IndexError` in the four-point slope calculation.
+  Support short segments or reject them with an actionable error. Cover both
+  outer bands, a narrow fine region and refinement that reaches the wall.
+
+- [ ] B16. Make repeated writes replace each complete input file. Writing
+  twice from one Case currently appends another section to `input.dat`,
+  leaving the first solver settings in effect. Close and reopen the lazy
+  streams for each complete write. The input, probe and body files can
+  trigger `ResourceWarning` on collection. Test full and input-only rewrites,
+  file closure and the other case writers.
+
+### Examples and solver integration
+
+- [ ] Match the sphere Reynolds plot label to its projected area πd²/4.
+  Check the companion drag plot's reference area and averaging window.
+- [ ] Follow up with Common on invalid field VTM piece names, zero exit
+  status on explicit aborts and misleading membrane labels for solids.
+- [ ] Investigate probe history loss and IB2 load differences after restart.
+  Check saved pressure precision when a large offset masks fluctuations.

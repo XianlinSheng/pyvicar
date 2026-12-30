@@ -1,0 +1,4 @@
+interface:
+  display_name: "pyvicar"
+  short_description: "Design, run and visualize ViCar3D flow simulations"
+  default_prompt: "Use $pyvicar to turn my flow question into a simulation and check what its outputs can tell me."

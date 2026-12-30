@@ -1,25 +1,68 @@
-# Using pyvicar
+# Developing pyvicar
 
-## Purpose
-Help the user create runnable Python scripts that use `pyvicar` to configure ViCar3D cases, generate their input files, and, when requested, process existing results. Package development is outside this guide's scope.
+Use this guide for changes to the package, examples, documentation and skills.
+For requests to use pyvicar to create cases, diagnose simulations or process
+results, follow the [pyvicar skill](skills/pyvicar/SKILL.md).
 
-## Understand the requested deliverable
-Unless the user explicitly asks for a project parameter or case code, interpret a request for “code” as a runnable Python script that uses `pyvicar`. Do not confuse that script with a study identifier from `examples/04_project/`. If the intended deliverable remains unclear, ask briefly.
+## Before editing
 
-Before writing the script, identify the requested case or study, its output location, and the simulation details that materially affect it. These may include dimensionality, geometry and motion, flow conditions, grid resolution, time horizon, processor layout, cluster account and partition, and desired outputs. Ask about missing important values instead of silently inventing them.
+- Follow the [ViCar Versioning](#vicar-versioning) instructions below. Check the
+  current branch, working tree and compatibility requirements before editing.
+- Follow the [ViCar Versioning skill](skills/vicar-versioning/SKILL.md) for
+  development notes and change planning.
+- Trace the affected API through `src/pyvicar/`, its callers, tests and examples.
+  Check solver add-ons when changing an interface they consume.
 
-## Workflow
+## Implementation conventions
 
-1. Find the closest example in `examples/` and use it as the starting point. Combine patterns from multiple examples when needed.
-2. Consult the relevant topics in [the FAQ index](docs/faq/INDEX.md) for example selection, settings, and helper functions.
-3. Adapt the example into a Python script for the requested case. Preserve applicable case-writing, job-configuration, and diagnostic code. Leave `c.bash()` and `c.sbatch()` commented so the user can decide whether to run or submit the generated job.
-4. Check that the script uses values and paths supported by the user's request. Do not assume an example's solver installation, cluster account, partition, geometry, or output data is available. Ask when a missing detail materially changes the script.
+- Use snake_case for Python names and YAML keys, and UpperCamelCase for classes.
+  See [Python names](docs/faq/python-names.md) and [case names](docs/faq/case-names.md).
+- Keep `pyvicar.import_case(prefix)` returning a Case class bound to that
+  installation. Keep solver-specific defaults in the add-on profile and
+  solver-specific behavior in its Python components. Use `c.input.misc` for
+  solver input fields and `c.misc` for case tools.
+- Keep YAML loading in the configuration layer. Expand references to Python
+  dictionaries and lists before applying builders. Preserve field order,
+  numeric mappings and solver file formats when refactoring.
+- Maintain both skills in this repository under `skills/`. Keep local trial
+  scripts, logs and debugging notes in the ignored `working/` directory.
+  Put reproducible regression tests in `tests/`.
 
-The FAQ is organized into three sections:
+## Keep the pyvicar skill in sync
 
-- [Examples](docs/faq/examples.md): choosing and adapting example scripts.
-- [Settings](docs/faq/settings.md): the Case configuration tree, available options, runtime environments, and solver versions.
-- [Functions](docs/faq/functions.md): high-level helpers, case writing, job hooks, diagnostics, and postprocessing.
+Every user-facing feature change must include updates to the
+[pyvicar skill](skills/pyvicar/SKILL.md), affected examples and relevant
+documentation, including the [FAQ](docs/faq/INDEX.md) where applicable.
+
+1. Test the changed feature with a fresh subagent that inherits no conversation
+   history. Give it a realistic user request that requires the feature, the
+   necessary inputs and access to the matching build. Direct it to the
+   repository copy of the skill. Omit implementation hints and solution steps.
+2. Independently run or inspect its deliverable against the request. Confirm
+   that it used the changed feature and produced the expected result.
+3. If the trial reveals a gap, correct the skill or implementation and repeat
+   with another fresh subagent. Report any checks that remain unverified.
+
+## Verification
+
+From the repository root, use a Python environment with the relevant
+dependencies. Check the import path and run the unit suite against the checkout.
+
+```sh
+PYTHONPATH=src python -c 'import pyvicar as pv; print(pv.__file__, pv.api_version())'
+PYTHONPATH=src python -m unittest discover -s tests
+git diff --check
+```
+
+- For case or add-on changes, exercise the [Common and GPU profiles](examples/05_addons/README.md)
+  in temporary installations. Compare generated inputs and job scripts. Check
+  that separate cases and installations do not share mutable state.
+- For postprocessing changes, check numerical values, time ranges and output
+  files on representative saved data. Run affected examples in a scratch
+  directory. Keep solver launches and job submissions separate from input checks.
+- If examples require an unreleased API version, use an isolated build with
+  that version. Preserve the example guards and checkout version. Report which
+  build and profiles were tested and any checks that could not run.
 
 <!-- vicar-versioning:begin -->
 ## ViCar Versioning
