@@ -20,7 +20,7 @@ Deliver a runnable Python script when asked for code. Treat a study identifier a
 | A freely turning vane, a sliding body or a release | [Flow-driven motion](references/cases.md#let-the-flow-turn-a-pinned-body) |
 | Pressure-driven channel, slot, angled jet, round puff or moving wall | [Channel boundaries](references/channels.md) |
 | Dye concentration, dilution or rinse time | [Dye transport](references/dye.md) |
-| BCs, Reynolds number, time, probes, resources or local launch | [Solver inputs and execution](references/run.md) |
+| BCs, Reynolds number, time, SRJ weights, probes, resources or local launch | [Solver inputs and execution](references/run.md) |
 | Inherited folders, missing generator, grid counts, checkpoints or resuming | [Case archives and restart](references/archive.md) |
 | Unstable flow, divergence, rasterization, failed or incomplete run | [Diagnosis](references/diagnosis.md) |
 | Articulated wing, Fourier inputs, kinematics and feather outlines | [IB2](references/wing.md) |
@@ -66,11 +66,14 @@ c = Case("sphere")
 import inspect
 
 print(inspect.getfile(pyvicar), list(c.keys()), list(c.input.keys()))
-print(inspect.signature(c.set_tstep), inspect.signature(c.create_grid))
+print(inspect.signature(c.create_grid), inspect.signature(c.set_tstep))
+print(inspect.signature(c.set_partition))
 scheme = c.input.time_step.advec_scheme
 print(scheme.value, scheme.vmap)
 print(list(c.input.misc.keys()))
-print(callable(getattr(c.misc, "append_ib2_membrane", None)))
+append_wing = getattr(c.misc, "append_ib2_membrane", None)
+if callable(append_wing):
+    print(inspect.signature(append_wing))
 ```
 
 Check `src/pyvicar/case/case.py` for built-in methods imported from case setters and the grid previewer. Check selected add-on modules for solver tools under `c.misc` and input settings under `c.input.misc`. Assign symbolic choices directly, inspect `.value` and `.vmap`, use Python integers for counts, and enable optional groups before accessing their children. Case lists and datasets usually start at one. NumPy and PyVista start at zero.

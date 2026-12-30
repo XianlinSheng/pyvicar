@@ -193,7 +193,6 @@ class MpiView(Iterable):
         self._parent = None
         self._start = start
         self._stop = stop
-        self._nframe = stop - start
         self._start_idx = start_idx
 
     @property
@@ -209,8 +208,9 @@ class MpiView(Iterable):
         return self._stop
 
     @property
-    def nframe(self):
-        return self._nframe
+    def n_frames(self):
+        """Number of frames assigned to this rank."""
+        return self._stop - self._start
 
     @property
     def start_idx(self):

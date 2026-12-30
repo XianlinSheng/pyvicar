@@ -1,6 +1,6 @@
 # Configure and inspect an IB2 wing
 
-Check `callable(getattr(c.misc, "append_ib2_membrane", None))` and the selected add-on's `case/misc.py` and `case/ib2/surface/wing.py`. Common and GPU examples expose `c.misc.ib2`. Their IB2 motion codes are 15 and 14 respectively. Check the symbolic map for other builds.
+Check `inspect.signature(c.misc.append_ib2_membrane)` and the selected add-on's wing implementation. The Common and GPU examples take `n_uv=(n_u, n_v)`, the point counts along the patch axes including both endpoints. Their IB2 motion codes are 15 and 14 respectively. Check the signature and symbolic map for other builds.
 
 ## Set geometry and motion
 
@@ -19,11 +19,13 @@ c.apply_grid_model(gm, dx=dx)
 c.input.bc.y1.bcy1 = "symmetry"
 c.set_inlet("x1", [1., 0., 0.])
 c.set_re(200, velocity=1., length=1.)
-lu, lv, nu, nv = 2.5, 3., 126, 151
+lu, lv, n_u, n_v = 2.5, 3., 126, 151
 u0, v0 = .3, .08
-body, surf, w = c.misc.append_ib2_membrane(type="wing", nuv=[nu, nv],
+body, surf, w = c.misc.append_ib2_membrane(type="wing", n_uv=(n_u, n_v),
     xyz0=gm.center-[u0, v0, 0.], uxyz=[lu, 0., 0.], vxyz=[0., lv, 0.])
-w.du, w.dv = lu/(nu-1), lv/(nv-1)
+assert c.misc.ib2.n_ib2.value == 1
+assert (w.n_u.value, w.n_v.value) == (n_u, n_v)
+w.du, w.dv = lu/(n_u-1), lv/(n_v-1)
 w.shdr_u, w.shdr_v = u0, v0
 w.hmrs_l, w.ulna_l, w.hand_l = .4, .98, .9
 w.hmrs_fth_n, w.ulna_fth_n, w.hand_fth_n = 4, 16, 11
@@ -42,16 +44,17 @@ w.twist_mode, w.twist_atan_coeff = "ulna", .5
 theta = np.linspace(np.pi/2, -np.pi/2, 10)
 uv = np.vstack(([0., .1], np.column_stack((.5+.5*np.cos(theta), .1*np.sin(theta))),
                 [0., -.1], [0., .1]))
-w.fth_shape_npoint, w.fth_shape_uv = len(uv), uv
+w.fth_shape_n_points, w.fth_shape_uv = len(uv), uv
 c.input.ib.form = "ssm"
 c.input.poisson.itermax = 10000
 c.input.ad.resmax = 1.e-6
-c.set_tstep(velocity=2.2, dx=dx, time_scale=10., n_periods=1, nsteps_unit=1000, ndumps=100)
+c.set_tstep(velocity=2.2, dx=dx, time_scale=10., n_periods=1, nsteps_unit=1000, dumps_per_period=100)
 c.input.time_step.n_steps = c.input.time_step.n_restart = 3
 c.input.time_step.n_dump = 1
 ```
 
-- Finish with [partition, statistics and writing](run.md). Check `ib2_in.dat`, `canonical_body_in.dat` and body IDs. The helper sets motion type `"ib2"`, `n_points = nu*nv + (nu-1)*(nv-1)` and `n_elements = 4*(nu-1)*(nv-1)`. The patch starts below y=0 to place the shoulder on an intended symmetry plane. Inspect the actual rasterized wing, tip sweep and refinement throughout the cycle. This three-step test verifies initial behavior only.
+- Check that `fth_shape_n_points` matches the number of UV rows in the feather outline, including any repeated closing point. The patch counts `n_u` and `n_v` are independent of this outline.
+- Finish with [partition, statistics and writing](run.md). Check the surface count `n_ib2`, each `n_u n_v du dv` row and body IDs in `ib2_in.dat`. In `canonical_body_in.dat` check motion type `"ib2"`, `n_points = n_u*n_v + (n_u-1)*(n_v-1)` and `n_elements = 4*(n_u-1)*(n_v-1)`. The patch starts below y=0 to place the shoulder on an intended symmetry plane. Inspect the actual rasterized wing, tip sweep and refinement throughout the cycle. This three-step test verifies initial behavior only.
 - Set all seven DOFs using `w.dofs`. Joint positions are in degrees. `Fourier.make_sine_minmax(lo, hi, phase0)` uses a phase in **radians** and a negative cosine convention. Phase 0 starts at the minimum, π/2 gives a positive-going sine. `Fourier(n, ab, c)` accepts a 2×n array of cosine and sine coefficients plus a constant term.
 - Estimate peak angular speed in rad/time with `np.deg2rad(motion["shdr_flap"].diff(2*np.pi*w.f.value).absmax())`. Extrema use sampled phases. Include all moving segments and transient speeds for dt. Set four values for each feather keyframe array. The setter iterates via zip, so validate lengths first. Inspect `w.twist_mode.vmap` for `"ulna"` and `"atan"`.
 - For [restarts](archive.md#restart-a-compatible-case) check flow and body files on every rank plus a populated `restart_ib2.dat`. Common supports `c.input.misc.restart_autodetect` and `restart_autocopy`, or explicit staging with `c.input.domain.i_restart`. The GPU example exposes `c.misc.ib2.i_restart` after enabling IB2. Common omits that field. Compare loads and kinematics against continuous controls at matched times and report the tolerance.

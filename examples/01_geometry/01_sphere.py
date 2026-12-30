@@ -47,15 +47,19 @@ c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale f
 # time_scale can be an oscillation period or a characteristic flow time
 # n_periods counts intervals of time_scale
 # other default values are
-# cfl_max=0.4, nsteps_unit=2000, nrestart_max=100, ndumps=50, divu_tol=1e-6, step_test=False
+# cfl_max=0.4, nsteps_unit=2000, max_restart_interval=100, dumps_per_period=50, divu_tol=1e-6, step_test=False
 # set step_test=True to run for only one step and dump to test
 # for an oscillation case using the period as time_scale, one can typically leave args after n_periods default
-c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False)
+c.set_tstep(
+    velocity=max_velocity, dx=dx, time_scale=time_scale,
+    n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    step_test=False,
+)
 
 # partition is defined after grid because auto setter needs to read grid number to calc npx/npy
 # when calling without arguments c.set_partition(), default values are
-# nproc_node=48, nnode_max=16, ncell_node=100e3
-c.set_partition(nproc_node=16, nnode_max=1)
+# ranks_per_node=48, cells_per_rank=100e3, max_nodes=16
+c.set_partition(ranks_per_node=16, max_nodes=1)
 
 # set_partition enables the job and sets the node and task counts.
 c.job.account = "account"

@@ -54,10 +54,12 @@ c.set_re(re, velocity=velocity, length=d)
 
 # use divu_tol=1e-4 in 2D, default 1e-6, sometimes cannot converge below and blowup, mechanism not fully clear
 c.set_tstep(
-    velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False, divu_tol=1e-4
+    velocity=max_velocity, dx=dx, time_scale=time_scale,
+    n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    step_test=False, divu_tol=1e-4,
 )
 
-c.set_partition(nproc_node=16, nnode_max=1)
+c.set_partition(ranks_per_node=16, max_nodes=1)
 
 # use 0.1 in 2D, default 1.0, 1.0 sometimes brings divergence, mechanism not fully clear
 c.input.hybridization.upwind_weight = 0.1

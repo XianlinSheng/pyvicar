@@ -82,6 +82,7 @@ Check the installed add-on for names owned by solver-specific extensions.
 | `nElem` | `n_elements` |
 | `nInit` | `n_init` |
 | `nMonitor` | `n_monitor` |
+| `nomega` | `n_omega` |
 | `nPoint` | `n_points` |
 | `nProbe` | `n_probe` |
 | `nProbeMarker` | `n_probe_marker` |
@@ -132,3 +133,17 @@ Check the installed add-on for names owned by solver-specific extensions.
 | `zFilterWidthRatio` | `z_filter_width_ratio` |
 | `zgridUnif` | `zgrid_unif` |
 | `zTestFilter` | `z_test_filter` |
+
+## Common and GPU example add-ons
+
+The [IB2 examples](../../examples/05_addons/README.md#ib2-point-counts) use
+the same count names in Python and in the labels of `ib2_in.dat`.
+
+| Previous name | New name |
+|---|---|
+| `c.misc.ib2.nib2` | `c.misc.ib2.n_ib2` |
+| `wing.nu`, `wing.nv` | `wing.n_u`, `wing.n_v` |
+| `wing.fth_shape_npoint` | `wing.fth_shape_n_points` |
+| `nuv` in `append_ib2_membrane` | `n_uv` |
+
+In the GPU profile, `body.fsi.nu` still denotes Poisson's ratio.

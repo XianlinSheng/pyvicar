@@ -45,10 +45,12 @@ c.set_re(re, velocity=velocity, length=d)
 
 # note: 2D poisson tol
 c.set_tstep(
-    velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False, divu_tol=1e-4
+    velocity=max_velocity, dx=dx, time_scale=time_scale,
+    n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    step_test=False, divu_tol=1e-4,
 )
 
-c.set_partition(nproc_node=16, nnode_max=1)
+c.set_partition(ranks_per_node=16, max_nodes=1)
 
 # note: 2D upwind
 c.input.hybridization.upwind_weight = 0.1

@@ -10,23 +10,23 @@ import numpy as np
 # st.f["loop"]["iframe"] is the iframe for this iteration
 class Loop(PostJob):
     def __init__(self, nframes):
-        self.nframes_tot = nframes
+        self.n_frames_total = nframes
         self._ielem = 0
 
     def name(self) -> str:
         return "loop"
 
     def global_begin(self, st: FullStatus):
-        iframes_local = list(mpi.dispatch(range(self.nframes_tot)))
+        iframes_local = list(mpi.dispatch(range(self.n_frames_total)))
         nframes_local = len(iframes_local)
-        if self.nframes_tot == 0:
+        if self.n_frames_total == 0:
             raise ValueError(
                 f"No inputs are given, dump file length 0, check dump output or case path"
             )
         st.g.set_outputs(
             self.name(),
             {
-                "nframes": self.nframes_tot,
+                "nframes": self.n_frames_total,
                 "iframes_local": iframes_local,
                 "nframes_local": nframes_local,
                 "continue": nframes_local > 0,

@@ -142,7 +142,7 @@ For conversion, work on a **copy** of the VTM files and their referenced pieces.
 
 ## Extend a compact pass
 
-For custom processing subclass `j.PostJob` and implement `name()` plus `global_begin(st)`, `frame_begin(st)`, `frame_proc(st)`, `frame_end(st)` and `global_end(st)` as instance methods. Keep outputs small and names unique. Inspect the installed `jobs` source for lifecycle details. The local `compact_post` calls its first reader's `global_begin` twice. Prefer the built-in `j.Read` as the first job.
+For custom processing subclass `j.PostJob` and implement `name()` plus `global_begin(st)`, `frame_begin(st)`, `frame_proc(st)`, `frame_end(st)` and `global_end(st)` as instance methods. Keep outputs small and names unique. Prefer `j.Read` as the first job. On each rank, `compact_post` calls the first reader's `global_begin` once and uses its `"nframes"` output to create the loop before initializing the other jobs.
 
 - For marker-only work use `j.Read(markers=c.dump.marker, time=clock)`. Access `st.f.read["tstep"]`, `st.f.loop["iframe"]`, `st.f.read["bodies"]` and `st.f.read["t"]` when a clock is available. Set `read_fields_data=False` or `read_markers_data=False` if you need the file metadata only.
 - A job named `"joints"` can publish `st.f.set_outputs(self.name(), dict(xyz=xyz, elbow=xyz[1], size=[.095]*3))` for an ordered N×3 array. Follow it with `j.Curve(("joints","xyz"), out_name="line")` and `j.Cube(("joints","elbow"), ("joints","size"), out_name="joint")`. Plot the resulting mesh paths together with the wing block. Check that the camera shows the entire span.
@@ -151,7 +151,9 @@ For custom processing subclass `j.PostJob` and implement `name()` plus `global_b
 
 ## Average frames across ranks
 
-For independent work use `pyvicar.tools.mpi.dispatch(iterable)` and inspect `rank()`, `size()` and `is_host()`. Compact post already distributes its loop. Have participating ranks enter collectives together. Avoid concurrent writes to the same report. Check an identical serial calculation first.
+For independent work, `view = pyvicar.tools.mpi.dispatch(iterable)` assigns `view.n_frames` items to the current rank. A `jobs.Loop` object's `n_frames_total` counts all input frames across ranks. `compact_post` distributes frames internally. Inspect `st.g.loop["nframes"]` and `st.g.loop["nframes_local"]` for total and local assignments before filtering. After the pass, `st.g.loop["frameproc_count"]` counts frames that completed processing across all ranks.
+
+Have participating ranks enter collectives together. Avoid concurrent writes to the same report. Check an identical serial calculation first.
 
 Validate `j.TimeAvg` against serial integration. Check for missing intervals at MPI partition boundaries. Check `st.g[avg.name(), "t_acc"]` as well as `"v_avg"`. For a short vector per frame collect `(step, time, values.copy())` in a rank-local list `local`. After the pass, combine and validate the samples once as below. For large datasets gather only reduced records.
 

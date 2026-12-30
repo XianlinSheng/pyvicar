@@ -13,6 +13,12 @@ Inspect the installed YAML and live fields. The repository profiles provide thes
 
 Both profiles include `c.input.misc.stop_time` and `c.input.misc.formats`. For a new solver check the actual version, boundary maps and resource requirements.
 
+### Check SRJ weights
+
+Common and GPU initialize `c.srj` with 36 weights. Select SRJ for pressure with `c.input.poisson.solver_type = "srj"` when requested. GPU also initializes `c.misc.srjad` with one Jacobi weight for advection–diffusion. The built-in case requires `c.srj.enable()` and `c.srj.set_params()` to generate the weights and has no `"srj"` pressure option by default.
+
+For each schedule, compare `schedule.n_omega.value` with `schedule.omegas.value.arr.shape[0]`. Check the first line of `SRJ_params_in.dat` for the count followed by `n_omega`, then compare the weights in order. Repeat for GPU's `SRJ_params_in_AD.dat`. The preset and database readers in `pyvicar.tools.srj` return `SrjParams` with a plain integer `n_omega` and a NumPy array `omegas`.
+
 ## Flow and time
 
 Distinguish inlet velocity, positive characteristic speed for Re, and the speed bound for the timestep. For an object towed through still water in the lab frame, prescribe the tow and start the fluid at rest. In a frame translating with the object, subtract the frame velocity from fluid and walls. Include the time to reach the observation point and check arrival in saved fields. A wake eight diameters downstream can take considerably longer than two diameter travel times.
@@ -21,13 +27,15 @@ Distinguish inlet velocity, positive characteristic speed for Re, and the speed 
 c.set_inlet("x1", [inlet_speed, 0., 0.])  # when imposing flow at x1
 c.set_re(re, velocity=reference_speed, length=d)
 c.set_tstep(velocity=max_velocity, dx=dx_min, time_scale=time_scale, n_periods=2,
-            nsteps_unit=100, ndumps=10, cfl_max=0.4, step_test=False)
+            nsteps_unit=100, dumps_per_period=10, max_restart_interval=100,
+            cfl_max=0.4, step_test=False)
 ```
 
 - `set_inlet` sets Dirichlet velocity and initializes the domain. For additional faces use the supported fields directly, e.g. `c.input.bc.y1.bcy1 = "symmetry"`. Pressure settings live in `c.input.pbc`. Inspect `.keys()` and `.vmap`. A symmetry face at y=0 does not move or halve the geometry automatically.
 - A symmetric start can delay an alternating wake. When testing the onset, compare undisturbed initial flow with a small, documented transverse initial velocity (e.g. `c.input.domain.vinit` after `set_inlet`). Keep the inlet unchanged. Check later independent windows and the opposite perturbation. Treat a triggered wake as a sensitivity test.
 - `set_re` stores inverse viscosity `re/(U*L)`. Use consistent characteristic scales. Keep them separate from the speed bound and smallest spacing used for timestep stability.
-- Choose positive integers for `n_periods`, `nsteps_unit` and `ndumps`. The helper requires `nsteps_unit % ndumps == 0`. It rounds the CFL-limited steps per T upward to a multiple of `nsteps_unit`. Then dt = T / steps per T. `ndumps` counts dumps per T. The stored `n_dump` is the interval in steps. `n_restart` defaults to the smaller of this interval and `nrestart_max` (100). The helper also sets `resmax` from `divu_tol/dt` rounded down to one significant digit.
+- Choose positive integers with `nsteps_unit % dumps_per_period == 0`. The helper rounds CFL-limited steps per period up to a multiple of `nsteps_unit`, then sets dt = T / steps per period and rounds `divu_tol/dt` down to one significant digit for `resmax`.
+- Check `n_steps // n_dump == n_periods * dumps_per_period` for a full run. Both `n_dump` and `n_restart` are intervals in steps. The helper sets `n_restart = min(n_dump, max_restart_interval)` with a default cap of 100 steps.
 - `step_test=True` keeps dt and sets `n_steps`, `n_dump` and `n_restart` to 1. It configures one step. `stat_tstep` can still print a hypothetical 100 dumps per T. Check the actual fields before launch.
 - For a fractional duration such as 3.5 periods use an integral step count and verify the time it represents, or configure enough steps and set `c.input.misc.stop_time = 3.5*T` if supported. Common checks absolute simulated time after each step with a tolerance of 1% of dt. Align the target to desired outputs. Never assume a final checkpoint.
 - Apply requested overrides **after** helpers, e.g. `c.input.time_step.n_restart = 50`, `c.input.poisson.itermax = 10000`, `c.input.ad.resmax = 1e-6`. Confirm the requested values on disk. For AB2, pressure preconditioning and stability see [diagnosis](diagnosis.md).
@@ -84,7 +92,7 @@ Set `cell_limit` and `rank_limit` from the requested resources. Adjust the examp
 ```python
 from pyvicar.case.case_setter import get_ncell
 
-c.set_partition(nproc_node=4, nnode_max=1)  # example for four local ranks
+c.set_partition(ranks_per_node=4, cells_per_rank=100_000, max_nodes=1)
 j = c.job
 j.output, j.error = "log.out", "log.err"
 nx, ny, nz, cells = get_ncell(c)
@@ -101,7 +109,9 @@ c.write()
 # c.sbatch()
 ```
 
-Define limits from the request and available resources. The checked one-node example uses all allocated ranks. On Common, `input.dat` lists node counts. Estimate cells as `(nx - 1)*(ny - 1)*(nz - 1)`, including the two z cells for 2D. The estimate `ncell_proc` controls node selection and the default clamps to `nnode_max`. Use `throw_exceed=True` to reject an estimate above that cap. For fixed decomposition, `c.set_partition_total(n)` or direct `c.input.parallel.npx, c.input.parallel.npy = nxp, nyp` only sets solver fields. Enable the job and set `nodes` and `ntasks_per_node` to match the allocation. The writer derives the job name and MPI rank count from the current case. Recheck `npx*npy` against `mpirun -np` and the allocation. Pass the intended task count to `set_partition` because its default can override profile defaults.
+On Common, estimate cells as `(nx - 1)*(ny - 1)*(nz - 1)`, including the two z cells for 2D. The helper rounds `cells / cells_per_rank / ranks_per_node` to whole nodes, then limits the result to 1 through `max_nodes`. Use `throw_exceed=True` to reject estimates above that cap. Set `ranks_per_node` explicitly because the helper writes it to `job.ntasks_per_node`, overriding the profile default.
+
+For fixed decomposition, `c.set_partition_total(n)` or direct `c.input.parallel.npx, c.input.parallel.npy = nxp, nyp` only sets solver fields. Enable the job and set `nodes` and `ntasks_per_node` to match the allocation. Recheck `npx*npy` against `mpirun -np` and the allocation.
 
 For Slurm use actual `j.account`, `j.partition`, `j.time`, `j.qos`, `j.gres` and `j.flags` as appropriate. The last two take lists of strings. For example, `j.gres = ["gpu:1"]` writes a request for one GPU per node. Check defaults even if the script omitted them. Local Bash ignores scheduler directives. A job configured for multiple nodes or GPUs requires a matching environment.
 
@@ -126,7 +136,7 @@ c = Case(destination)
 if prefix is None:
     c.set_partition_total(ranks)
 else:
-    c.set_partition(nproc_node=ranks, nnode_max=1)
+    c.set_partition(ranks_per_node=ranks, max_nodes=1)
 c.write()
 ```
 

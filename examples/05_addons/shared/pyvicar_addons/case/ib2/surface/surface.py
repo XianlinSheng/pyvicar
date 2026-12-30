@@ -15,8 +15,8 @@ class Surface(Group, Writable):
 
         self._children.i_body = Field("i_body", 0)
         self._children.type = Field("type", 0, "", {"user": 1, "wing": 2})
-        self._children.nu = Field("nu", 0)
-        self._children.nv = Field("nv", 0)
+        self._children.n_u = Field("n_u", 0)
+        self._children.n_v = Field("n_v", 0)
         self._children.du = Field("du", 0.0)
         self._children.dv = Field("dv", 0.0)
 
@@ -25,8 +25,8 @@ class Surface(Group, Writable):
         self._header_formatter += self._children.i_body
         self._header_formatter.write()
 
-        self._header_formatter += self._children.nu
-        self._header_formatter += self._children.nv
+        self._header_formatter += self._children.n_u
+        self._header_formatter += self._children.n_v
         self._header_formatter += self._children.du
         self._header_formatter += self._children.dv
         self._header_formatter.write()

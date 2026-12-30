@@ -22,7 +22,7 @@ class Ib2(Group, Writable, Optional):
         self._f = lazy_open(self._path, "w")
         self._formatter = Kv1Formatter(self._f)
 
-        self._children.nib2 = Field("nib2", 0)
+        self._children.n_ib2 = Field("n_ib2", 0)
 
         if self.has_restart:
             self._children.i_restart = Field(
@@ -42,7 +42,7 @@ class Ib2(Group, Writable, Optional):
 
         f = self._f
 
-        self._formatter += self._children.nib2
+        self._formatter += self._children.n_ib2
         if self.has_restart:
             self._formatter += self.i_restart
         self._formatter.write()

@@ -65,9 +65,13 @@ c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale f
 # for periodic case a cycle typically must contain n*100 steps,
 # on fine mesh like >=d/80 one can set 2000
 # (optional, only to make a good tstep number like 2000-4000-6000 rather than 1700-3400-5100)
-c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=3, nsteps_unit=100, ndumps=50, step_test=False)
+c.set_tstep(
+    velocity=max_velocity, dx=dx, time_scale=time_scale,
+    n_periods=3, nsteps_unit=100, dumps_per_period=50,
+    step_test=False,
+)
 
-c.set_partition(nproc_node=16, nnode_max=1)
+c.set_partition(ranks_per_node=16, max_nodes=1)
 
 c.job.account = "account"
 c.job.partition = "partition"

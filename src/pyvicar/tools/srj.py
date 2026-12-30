@@ -9,13 +9,13 @@ import pyvicar.tools.log as log
 
 @dataclass
 class SrjParams:
-    nomega: int
+    n_omega: int
     omegas: np.ndarray
 
 
 def preset36():
     return SrjParams(
-        nomega=36,
+        n_omega=36,
         omegas=np.array(
             [
                 [297.7724258],
@@ -117,7 +117,7 @@ def read_omegas(key, grid_n=None, file="./srj_database.h5"):
 
     arr = np.array(omegalist)[:, np.newaxis]
     return SrjParams(
-        nomega=arr.shape[0],
+        n_omega=arr.shape[0],
         omegas=arr,
     )
 
@@ -135,7 +135,7 @@ def read_rearranged_omegas(key, file="./srj_rearranged_database.h5"):
         arr = np.array(omegalist)[:, np.newaxis]
 
     return SrjParams(
-        nomega=arr.shape[0],
+        n_omega=arr.shape[0],
         omegas=arr,
     )
 

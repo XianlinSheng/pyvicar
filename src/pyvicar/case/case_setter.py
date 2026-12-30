@@ -35,12 +35,6 @@ def get_cfl(c, velocity, dx):
     return c.input.time_step.dt.value * velocity / dx
 
 
-# time_scale is the reference period
-# velocity and dx are the maximum speed and minimum grid spacing
-# set the n_steps, dt, n_dump, n_restart
-# that is most efficient under cfl constraint
-# and the n_steps at a good number, also divisible by number of dumps
-# also set the poisson resmax to nearly dt * resmax ~ 1e-6, in scale of div(U)
 def set_tstep(
     c,
     velocity,
@@ -49,15 +43,21 @@ def set_tstep(
     n_periods=1,
     cfl_max=0.4,
     nsteps_unit=2000,
-    nrestart_max=100,
-    ndumps=50,
+    max_restart_interval=100,
+    dumps_per_period=50,
     divu_tol=1e-6,
     step_test=False,
 ):
-    if nsteps_unit % ndumps != 0:
+    """Choose a CFL-limited timestep, output intervals and Poisson tolerance.
+
+    Use the maximum velocity and minimum dx. Each period lasts time_scale
+    and contains a multiple of nsteps_unit steps. Space dumps evenly within
+    each period and cap the restart interval in solver steps.
+    """
+    if nsteps_unit % dumps_per_period != 0:
         raise ValueError(
-            f"Steps in a unit {nsteps_unit} not divisible by the total number of dumps {ndumps} within the time scale. "
-            + f"It is sufficient that steps | dumps if nsteps_unit | dumps. Though not necessary, this is enforced to make sure it works on any case."
+            f"nsteps_unit ({nsteps_unit}) must be divisible by "
+            f"dumps_per_period ({dumps_per_period})"
         )
     dt_max = cfl_max * dx / velocity
     unit_dt_max = nsteps_unit * dt_max
@@ -65,8 +65,8 @@ def set_tstep(
     nsteps = units * nsteps_unit
     ntstep = n_periods * nsteps
     dt = time_scale / nsteps
-    ndump = nsteps // ndumps
-    nrestart = min(ndump, nrestart_max)
+    ndump = nsteps // dumps_per_period
+    nrestart = min(ndump, max_restart_interval)
 
     resmax = divu_tol / dt
     eps = 1e-3
@@ -224,29 +224,33 @@ def set_partition_total(c, nproc):
     c.input.parallel.npy = int(npy)
 
 
-# node-based auto calc number of partitions, part_ncell is approx
-# since its node-based, also set job file
-def set_partition(c, nproc_node=48, ncell_proc=100e3, nnode_max=16, throw_exceed=False):
+def set_partition(
+    c, ranks_per_node=48, cells_per_rank=100e3, max_nodes=16, throw_exceed=False
+):
+    """Estimate whole nodes from the target cells per MPI rank and set the job.
+
+    Use at most max_nodes, or raise if the estimate exceeds that limit
+    and throw_exceed is true.
+    """
     nxc = c.input.domain.nx.value - 1
     nyc = c.input.domain.ny.value - 1
     nzc = c.input.domain.nz.value - 1
     ncell_total = nxc * nyc * nzc
 
-    raw = int(np.round(ncell_total / ncell_proc / nproc_node))
-    if throw_exceed and raw > nnode_max:
+    raw = int(np.round(ncell_total / cells_per_rank / ranks_per_node))
+    if throw_exceed and raw > max_nodes:
         raise ValueError(
-            f"Required number of nodes {raw} exceeds nnode_max {nnode_max}. "
-            "Specify a larger ncell_proc= to relieve partitioning burden, "
-            "or a larger nnode_max= to grant more available resources, "
-            "or pass throw_exceed=False to silently use the nnode_max once exceeding"
+            f"Estimated node count {raw} exceeds max_nodes ({max_nodes}). "
+            "Increase cells_per_rank or max_nodes, or pass throw_exceed=False "
+            "to cap the allocation at max_nodes."
         )
-    nnode = max(1, min(nnode_max, raw))
-    nproc = nnode * nproc_node
+    nnode = max(1, min(max_nodes, raw))
+    nproc = nnode * ranks_per_node
 
     set_partition_total(c, nproc)
 
     c.job.enable()
-    c.job.ntasks_per_node = nproc_node
+    c.job.ntasks_per_node = ranks_per_node
     c.job.nodes = nnode
 
 
@@ -301,7 +305,7 @@ def str_minmax(minmax):
 def stat_partition(c):
     npx, npy, nproc = get_nproc(c)
     nxc, nyc, nzc, ncell = get_ncell(c)
-    nnode, nproc_node = get_nnode(c)
+    nnode, ranks_per_node = get_nnode(c)
 
     header = "Partition Stat:"
 
@@ -340,5 +344,6 @@ def stat_partition(c):
 
     if nnode:
         log.log(
-            f"{header} {nproc} Procs = {nproc_node} Procs/Node * {nnode} Nodes - {nproc_node*nnode-nproc} Unused Procs"
+            f"{header} {nproc} Procs = {ranks_per_node} Procs/Node * {nnode} Nodes "
+            f"- {ranks_per_node * nnode - nproc} Unused Procs"
         )

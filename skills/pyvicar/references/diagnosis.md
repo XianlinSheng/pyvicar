@@ -45,7 +45,7 @@ On local common the default advection scheme is CN2 and `set_tstep` defaults to 
 ```python
 c.input.time_step.advec_scheme = "ab2"
 c.set_tstep(velocity=max_velocity, dx=dx_min, time_scale=time_scale, n_periods=2, nsteps_unit=100,
-            ndumps=20, cfl_max=0.1)
+            dumps_per_period=20, cfl_max=0.1)
 ```
 
 Recheck the actual dt, step count, output cadence and pressure tolerance. `set_tstep` recomputes them. Compare to a clean run with one change. Do not resume from a point already contaminated by growing velocity or pressure.

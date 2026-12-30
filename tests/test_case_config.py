@@ -1,14 +1,19 @@
+from io import StringIO
 import json
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import h5py
+import numpy as np
 import yaml
 
 from pyvicar import import_case
 from pyvicar.case import Case
 from pyvicar.config import Builders, ProfileError, read_config
+from pyvicar.tools import srj
 
 
 class CaseConfigurationTests(unittest.TestCase):
@@ -157,6 +162,117 @@ class CaseConfigurationTests(unittest.TestCase):
         self.assertEqual(b.general.motion_type.value, 0)
         self.assertIs(c.canonical_body.bodies[1], a)
         self.assertEqual(b.general.motion_type.vmap["ib2"], 15)
+
+    def test_dump_and_restart_intervals(self):
+        case = Case(self.root)
+        options = dict(velocity=1, dx=0.25, time_scale=1, n_periods=3, nsteps_unit=20)
+        case.set_tstep(**options, dumps_per_period=4, max_restart_interval=3)
+        step = case.input.time_step
+        self.assertEqual(step.n_steps.value, 60)
+        self.assertAlmostEqual(step.dt.value, 0.05)
+        self.assertEqual((step.n_dump.value, step.n_restart.value), (5, 3))
+
+        case.set_tstep(**options, dumps_per_period=4)
+        self.assertEqual(step.n_restart.value, 5)
+        with self.assertRaisesRegex(ValueError, "nsteps_unit.*dumps_per_period"):
+            case.set_tstep(**options, dumps_per_period=3)
+
+    def test_partition_target_and_node_limit(self):
+        case = Case(self.root)
+        domain = case.input.domain
+        domain.nx = domain.ny = domain.nz = 11  # 1,000 cells
+        options = dict(ranks_per_node=2, cells_per_rank=125)
+        case.set_partition(**options)
+        self.assertEqual((case.job.nodes.value, case.nproc), (4, 8))
+        with self.assertRaisesRegex(ValueError, "max_nodes.*cells_per_rank"):
+            case.set_partition(**options, max_nodes=3, throw_exceed=True)
+        case.set_partition(**options, max_nodes=3)
+        self.assertEqual((case.job.nodes.value, case.nproc), (3, 6))
+        self.assertEqual(case.job.ntasks_per_node.value, 2)
+
+    def test_srj_weight_count(self):
+        schedule = Case(self.root).srj
+        schedule.enable()
+        schedule.set_params()
+        preset = srj.preset36()
+        self.assertEqual(preset.n_omega, 36)
+        self.assertEqual(schedule.n_omega.value, preset.n_omega)
+        np.testing.assert_array_equal(schedule.omegas.value.arr, preset.omegas)
+
+        schedule.set_chebyshev(4, 0.1, 2.0)
+        self.assertEqual(schedule.n_omega.value, 4)
+        self.assertEqual(schedule.omegas.value.arr.shape, (4, 1))
+        schedule.set_jacobi()
+        self.assertEqual(schedule.n_omega.value, 1)
+        with StringIO() as stream, patch("pyvicar.file.io.open", return_value=stream):
+            schedule.write()
+            self.assertEqual(stream.getvalue().split(), ["1", "n_omega", "1.0"])
+
+    def test_srj_database_counts_repeated_weights(self):
+        db = self.root / "weights.h5"
+        rdb = self.root / "rearranged.h5"
+        with h5py.File(db, "w") as f:
+            group = f.create_group("P2/N4")
+            group["omegas"] = [1.0, 0.5]
+            group["Ms"] = [1, 3]
+        params = srj.read_omegas("P2N4", file=db)
+        self.assertEqual(params.n_omega, 4)
+        schedule = Case(self.root).srj
+        schedule.enable()
+        schedule.set_params("P2N4", db=db, rdb=rdb)
+        self.assertEqual(schedule.n_omega.value, params.n_omega)
+        np.testing.assert_array_equal(schedule.omegas.value.arr, params.omegas)
+
+    def test_ib2_surface_and_grid_counts(self):
+        examples = Path(__file__).resolve().parents[1] / "examples/05_addons"
+        for solver in ("common", "gpu"):
+            with self.subTest(solver=solver):
+                prefix, folder = self.install(solver)
+                for layer in ("shared", solver):
+                    copytree(
+                        examples / layer / "pyvicar_addons/case",
+                        folder,
+                        dirs_exist_ok=True,
+                    )
+                case = import_case(prefix)(self.root / f"{solver}_wings")
+                for n_u, n_v in ((5, 3), (7, 4)):
+                    body, _, wing = case.misc.append_ib2_membrane(
+                        "wing", n_uv=(n_u, n_v), xyz0=(0, 0, 0)
+                    )
+                    wing.du, wing.dv = 0.25, 0.5
+                    self.assertEqual((wing.n_u.value, wing.n_v.value), (n_u, n_v))
+                    cells = (n_u - 1) * (n_v - 1)
+                    self.assertEqual(body.general.n_points.value, n_u * n_v + cells)
+                    self.assertEqual(body.general.n_elements.value, 4 * cells)
+                self.assertEqual(case.misc.ib2.n_ib2.value, 2)
+                # Only the second wing has a repeated closing point.
+                outline = np.array(
+                    [[0, -0.1], [1, -0.1], [1, 0.1], [0, 0.1], [0, -0.1]]
+                )
+                wing.fth_shape_n_points = len(outline)
+                wing.fth_shape_uv = outline
+                with StringIO() as stream, patch(
+                    "pyvicar.file.io.open", return_value=stream
+                ):
+                    case.misc.ib2.write()
+                    rows = [line.split() for line in stream.getvalue().splitlines()]
+                header = ["2", "0", "n_ib2"] if solver == "gpu" else ["2", "n_ib2"]
+                self.assertEqual(rows[0][: len(header)], header)
+                self.assertEqual(
+                    [row for row in rows if "n_u" in row],
+                    [
+                        "5 3 0.25 0.5 n_u n_v du dv".split(),
+                        "7 4 0.25 0.5 n_u n_v du dv".split(),
+                    ],
+                )
+                self.assertEqual(
+                    [row for row in rows if "fth_shape_n_points" in row],
+                    [["4", "fth_shape_n_points"], ["5", "fth_shape_n_points"]],
+                )
+                start = rows.index(["5", "fth_shape_n_points"]) + 1
+                np.testing.assert_array_equal(
+                    np.array(rows[start : start + len(outline)], dtype=float), outline
+                )
 
     def test_rejected_profiles(self):
         bad = [

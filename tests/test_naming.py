@@ -74,6 +74,37 @@ class NamingTests(unittest.TestCase):
             (segment.n_points, segment.start_dx, segment.end_dx), (5, 0.25, 0.25)
         )
 
+    def test_mpi_view_frame_count(self):
+        from pyvicar.tools.mpi import MpiView
+
+        view = MpiView(2, 5, start_idx=0)
+        view.set_parent(range(8))
+        self.assertEqual(view.n_frames, 3)
+        self.assertEqual(list(view), [2, 3, 4])
+        self.assertEqual(MpiView(2, 2).n_frames, 0)
+
+    def test_loop_total_and_local_frames(self):
+        from importlib.util import find_spec
+        from unittest.mock import patch
+
+        if find_spec("pyvista") is None:
+            self.skipTest("Requires the post extra")
+        from pyvicar.tools import mpi
+        from pyvicar.tools.post.dump.jobs import FullStatus, Loop, Status
+
+        loop = Loop(5)
+        st = FullStatus(Status(), Status())
+        view = mpi.MpiView(3, 5, start_idx=0)
+        view.set_parent(range(5))
+        with patch.object(mpi, "dispatch", return_value=view), patch.object(
+            mpi, "set_async"
+        ):
+            loop.global_begin(st)
+        self.assertEqual(loop.n_frames_total, 5)
+        self.assertEqual(st.g.loop["nframes"], 5)
+        self.assertEqual(st.g.loop["nframes_local"], view.n_frames)
+        self.assertEqual(st.g.loop["iframes_local"], [3, 4])
+
     def test_vector_names_preserve_data_labels(self):
         from importlib.util import find_spec
 

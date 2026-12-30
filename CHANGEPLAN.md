@@ -11,6 +11,8 @@ Human-readable solver labels follow Python names.
   [name changes](docs/faq/case-names.md).
 - [x] Migrate Common and GPU example inputs, IB2 and GPU FSI to snake_case.
 - [ ] Coordinate the solver-owned fields and helper names with the external add-on patch.
+  Migrate IB2 writers and callers together using the [count names](docs/faq/case-names.md#common-and-gpu-example-add-ons),
+  including the feather outline in the shared wing example.
 
 ## 1. Solver configuration
 

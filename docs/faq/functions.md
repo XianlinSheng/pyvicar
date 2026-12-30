@@ -19,8 +19,8 @@ Pass the characteristic velocity and length used to define the Reynolds number. 
 ### Flow, timestep, and partition
 
 - `c.set_inlet(inlet, velocity)` sets a Dirichlet velocity condition at the named inlet and initializes the domain velocity from that vector.
-- `c.set_tstep(velocity, dx, time_scale, ...)` chooses a timestep, step count, dump interval, restart interval, and Poisson residual tolerance using velocity, minimum grid spacing, and the time scale. Use the matching example for optional controls such as CFL limit, dump count, or one-step test mode.
-- `c.set_partition(...)` estimates processor and node counts from the grid size and requested per-node/per-processor limits, sets the parallel decomposition, and configures the job task layout.
+- `c.set_tstep(velocity, dx, time_scale, ...)` chooses the timestep, step count, dump and restart intervals, and Poisson residual tolerance. Choose `dumps_per_period` to divide `nsteps_unit` evenly. The restart interval is the smaller of the dump interval and `max_restart_interval`, both in steps.
+- `c.set_partition(ranks_per_node=48, cells_per_rank=100e3, max_nodes=16)` estimates whole nodes from the grid and target cells per rank. It sets the solver decomposition, `job.nodes` and `job.ntasks_per_node`. Pass `throw_exceed=True` to reject estimates above the limit.
 - `c.set_partition_total(nproc)` sets the parallel decomposition for a specified total process count.
 
 ### Grid and geometry

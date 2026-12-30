@@ -10,7 +10,7 @@ import pyvicar.tools.log as log
 
 
 class Srj(ConfiguredGroup, Writable, Optional):
-    nomega = DefField(0)
+    n_omega = DefField(0)
     omegas = DefField(np.zeros((0, 1), dtype=float))
 
     def __init__(self, path, *, definition=None):
@@ -40,7 +40,7 @@ class Srj(ConfiguredGroup, Writable, Optional):
         if not self:
             raise Exception(f"SRJ is not active, call .enable() to enable it")
 
-        self._header_formatter += self._children.nomega
+        self._header_formatter += self._children.n_omega
         self._header_formatter.write()
 
         self._array_formatter += self._children.omegas
@@ -57,14 +57,14 @@ class Srj(ConfiguredGroup, Writable, Optional):
         else:
             p = read_params(key, grid_n, db, rdb)
 
-        self.nomega = p.nomega
+        self.n_omega = p.n_omega
         self.omegas = p.omegas
 
     def set_chebyshev(self, n, kmin, kmax):
         if not self:
             raise Exception(f"SRJ is not active, call .enable() to enable it")
 
-        self.nomega = n
+        self.n_omega = n
         i = np.arange(n)
         omegas = 2 / (
             (kmax + kmin) - (kmax - kmin) * np.cos(np.pi * (2 * i + 1) / (2 * n))
@@ -73,7 +73,7 @@ class Srj(ConfiguredGroup, Writable, Optional):
         self.omegas = omegas[:, np.newaxis]
 
     def set_jacobi(self):
-        self.nomega = 1
+        self.n_omega = 1
         self.omegas = np.array([[1]], dtype=float)
 
 

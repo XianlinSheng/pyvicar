@@ -25,8 +25,12 @@ a unit inlet speed, a finest grid spacing of 0.05, and 1,000 steps at
 | Body settings | [canonical_body_in.dat](example_outputs/common/sphere/canonical_body_in.dat) | [canonical_body_in.dat](example_outputs/gpu/sphere/canonical_body_in.dat) |
 | Slurm job | [48 tasks on parallel](example_outputs/common/sphere/job) | [4 tasks on a100](example_outputs/gpu/sphere/job) |
 
-GPU also writes [SRJ_params_in_AD.dat](example_outputs/gpu/sphere/SRJ_params_in_AD.dat)
-for advection–diffusion. The jobs use example installation paths under
+Both profiles write 36 relaxation weights to `SRJ_params_in.dat`. Read the
+count from `c.srj.n_omega.value`. GPU also writes one Jacobi weight to
+[SRJ_params_in_AD.dat](example_outputs/gpu/sphere/SRJ_params_in_AD.dat)
+for advection–diffusion, with the count in `c.misc.srjad.n_omega.value`.
+
+The jobs use example installation paths under
 `/opt/ViCar3D/versions` and a placeholder account. Generate a fresh case with
 your installation and cluster settings before running. Git omits the empty
 output directories that `c.write()` creates.
@@ -47,6 +51,25 @@ Both profiles expose `c.input.misc.stop_time` and `wing.i_body`. Common provides
 The check imports both solvers in both orders, repeats the first import, writes
 wing cases and checks their jobs, restart packs, IB2 codes and GPU-specific SRJ
 file. It never launches ViCar3D or submits jobs.
+
+## IB2 point counts
+
+Pass the numbers of points along the u and v axes as `n_uv`. Both endpoints
+count, so a unit patch with five points along u has four intervals of 0.25.
+For a fresh case, the first call creates one IB2 surface.
+
+```python
+body, _, wing = c.misc.append_ib2_membrane("wing", n_uv=(5, 3), xyz0=(0, 0, 0))
+wing.du, wing.dv = 0.25, 0.5
+assert c.misc.ib2.n_ib2.value == 1
+assert (wing.n_u.value, wing.n_v.value) == (5, 3)
+```
+
+In `ib2_in.dat`, `n_ib2` counts surfaces and each surface has a row labeled
+`n_u n_v du dv`. A wing also has a separate feather outline. For a custom
+outline, set `wing.fth_shape_n_points = len(uv)` and `wing.fth_shape_uv = uv`
+from the same two-column array. Count a repeated closing point if present.
+The GPU material property `body.fsi.nu` is Poisson's ratio.
 
 ## Install a profile
 

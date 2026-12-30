@@ -23,13 +23,13 @@ def make_case(p):
             # but remember open a new project once the existing features become irrelevent and messy
             time_scale = 100 * p.time_scale
             n_periods = 1
-            ndumps = 1
+            dumps_per_period = 1
         case "rec":
             # 10 T is approx. a cycle of vortex
             # one can analyze it by posting draglift of dev. sim.
             time_scale = p.time_scale
             n_periods = 5 * 10
-            ndumps = 1
+            dumps_per_period = 1
 
     c.set_tstep(
         velocity=p.max_velocity,
@@ -37,22 +37,22 @@ def make_case(p):
         time_scale=time_scale,
         n_periods=n_periods,
         nsteps_unit=10,
-        ndumps=ndumps,
+        dumps_per_period=dumps_per_period,
         step_test=p.step_test,
     )
 
     # partition and job are coupled so are configured together
     match f"{p.platform}&{p.version}":
         case "local&common":
-            c.set_partition(nproc_node=16, nnode_max=1)
+            c.set_partition(ranks_per_node=16, max_nodes=1)
         case "local&gpu":
-            c.set_partition(nproc_node=1, nnode_max=1)
+            c.set_partition(ranks_per_node=1, max_nodes=1)
         case "remote&common":
-            c.set_partition(nproc_node=48, nnode_max=16, ncell_proc=100e3)
+            c.set_partition(ranks_per_node=48, max_nodes=16, cells_per_rank=100e3)
             c.job.partition = "partition"
             c.job.account = "jsmith01"
         case "remote&gpu":
-            c.set_partition(nproc_node=4, nnode_max=4, ncell_proc=5e6)
+            c.set_partition(ranks_per_node=4, max_nodes=4, cells_per_rank=5e6)
             c.job.partition = "partition"
             c.job.account = "jsmith01"
         case _:

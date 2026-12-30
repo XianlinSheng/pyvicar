@@ -74,7 +74,7 @@ class SurfTypeWing(Surface):
         )
         self._children.def_field("twist_atan_coeff", 0.5)
 
-        self._children.fth_shape_npoint = Field("fth_shape_npoint", 4)
+        self._children.fth_shape_n_points = Field("fth_shape_n_points", 4)
         self._children.fth_shape_uv = Field(
             "fth_shape_uv",
             np.array(
@@ -181,7 +181,7 @@ class SurfTypeWing(Surface):
         self._header_formatter += self._children.twist_atan_coeff
         self._header_formatter.write()
 
-        self._header_formatter += self._children.fth_shape_npoint
+        self._header_formatter += self._children.fth_shape_n_points
         self._header_formatter.write()
 
         self._array_formatter += self._children.fth_shape_uv

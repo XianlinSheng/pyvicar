@@ -241,8 +241,12 @@ gm = c.create_grid(l0=d, dx=dx)
 body, surf = c.append_sphere(d / 2, dx, gm.center)
 c.set_inlet("x1", [velocity, 0, 0])
 c.set_re(re, velocity=velocity, length=d)  # velocity and length are needed since solver uses 1/nu
-c.set_tstep(velocity=max_velocity, dx=dx, time_scale=time_scale, n_periods=10, nsteps_unit=10, ndumps=10, step_test=False)
-c.set_partition(nproc_node=16, nnode_max=1)
+c.set_tstep(
+    velocity=max_velocity, dx=dx, time_scale=time_scale,
+    n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    step_test=False,
+)
+c.set_partition(ranks_per_node=16, max_nodes=1)
 ```
 See [functions](functions.md) or examples for detail usages.
 The last part before writing is the job information:
