@@ -1,5 +1,4 @@
 import numpy as np
-import math
 from pyvicar.grid.segment import Segment, connect_segs
 import pyvicar.tools.log as log
 from pyvicar.grid.grid_model import GridModel
@@ -71,7 +70,6 @@ def uniform_grid_dx(case, dir, l, dx):
 
 def grid_2d(case, dz):
     """Set the planar grid and reset both z velocity faces to symmetry."""
-    dz = clean_number(dz, sig_digits=2)
     case.input.domain.n_dim = 2
     case.input.domain.zgrid_unif = "uniform"
     case.input.domain.nz = 3
@@ -118,19 +116,3 @@ def create_grid(
     )
     apply_grid_model(c, gm, dx)
     return gm
-
-
-def clean_number(x, sig_digits=4):
-    if x == 0:
-        return 0
-
-    decimals = sig_digits - 1 - math.floor(math.log10(abs(x)))
-    y = round(x, decimals)
-    tol = 10 ** (math.floor(math.log10(abs(x))) - sig_digits - 9)
-
-    if abs(x - y) > tol:
-        raise ValueError(
-            f"{x} is not a clean number (nearest {sig_digits}-digit value is {y}). 2D dz needs accurate alignment with body mesh and one must not use number with more than {sig_digits} significant digits to prevent accuracy issue."
-        )
-
-    return y

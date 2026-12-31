@@ -47,6 +47,23 @@ c.input.bc.z2.bcz2 = "symmetry"
 
 Both `c.write()` and `c.input.write()` check the final values before writing. Correct any reported conflicts, including overrides made after grid setup. Changing `n_dim` back to 3 directly also leaves the boundary settings in place.
 
+## How do I check the estimated CFL?
+
+Call `c.stat_tstep` before `c.write()`. The estimate is `dt * velocity / dx`.
+Use a speed bound and the smallest relevant spacing. Omitting `cfl` skips
+the check. AB2 accepts up to 0.2 and CN2 up to 0.4. CN1 has no limit here.
+
+```python
+estimate = {"velocity": 2.0, "dx": 0.02}
+c.stat_tstep(cfl=estimate)
+```
+
+A higher estimate raises `ValueError`. Reduce `dt` or pass a suitable
+`cfl_max` to `c.set_tstep()`. For a deliberate comparison,
+`c.stat_tstep(cfl=estimate, force_high_cfl=True)` emits a `RuntimeWarning`
+and prints the statistics without changing `dt`. Check the measured CFL in
+the solver log as the flow develops.
+
 ## How do I write a case and leave job submission to the user?
 
 Call `c.write()` after configuring the case. It creates the case directory structure and writes solver input, grid, body, and enabled job files. Keep SLURM settings in the script when needed; do not remove them just because execution is disabled.
@@ -58,11 +75,6 @@ A typical ending, adapted from the selected example, retains job configuration, 
 # c.job.enable()  # Only needed if you skipped c.set_partition(...).
 c.job.account = "account"
 c.job.partition = "partition"
-
-c.write()
-
-# Optional grid preview
-# c.show_grid(gm.center)
 
 # Keep applicable diagnostics from the example, using this script's values.
 c.stat_grid()
@@ -76,6 +88,10 @@ c.stat_viscosity(
     yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
+c.write()
+
+# Optional grid preview
+# c.show_grid(gm.center)
 
 # The user can uncomment one when ready:
 # c.bash()

@@ -1,5 +1,7 @@
-import numpy as np
 import math
+import warnings
+
+import numpy as np
 from pyvicar._format import Table
 import pyvicar.tools.log as log
 
@@ -114,9 +116,27 @@ def print_keys(header, name, v, d, keys):
     return line
 
 
-def stat_tstep(c, cfl=None, tdt=None, ndmp=None):
+def stat_tstep(c, cfl=None, tdt=None, ndmp=None, *, force_high_cfl=False):
+    """Report timestep statistics and check the supplied CFL estimate.
+
+    Above 0.2 for AB2 or 0.4 for CN2, raise ValueError unless force_high_cfl
+    requests a warning. The check leaves the configured timestep unchanged.
+    """
     if cfl is not None:
         cfl_v = get_cfl(c, **cfl)
+        scheme = c.input.time_step.advec_scheme
+        name = scheme.rmap.get(scheme.value)
+        limit = {"ab2": 0.2, "cn2": 0.4}.get(name)
+        if limit is not None and cfl_v > limit:
+            message = (
+                f"Estimated CFL {float(cfl_v)} exceeds the {name.upper()} limit of {limit}. "
+                f"Reduce dt or use set_tstep(..., cfl_max={limit})."
+            )
+            if not force_high_cfl:
+                raise ValueError(
+                    message + " To continue with a warning, pass force_high_cfl=True to stat_tstep()."
+                )
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
     else:
         cfl_v = None
 

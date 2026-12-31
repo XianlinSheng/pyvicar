@@ -53,6 +53,7 @@ c.set_re(re, velocity=velocity, length=d)  # velocity and length set the scale f
 c.set_tstep(
     velocity=max_velocity, dx=dx, time_scale=time_scale,
     n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    cfl_max=0.2 if c.input.time_step.advec_scheme == "ab2" else 0.4,
     step_test=False,
 )
 
@@ -65,22 +66,20 @@ c.set_partition(ranks_per_node=16, max_nodes=1)
 c.job.account = "account"
 c.job.partition = "partition"
 
+# Check the estimated CFL before writing. Omit cfl to skip this estimate.
+c.stat_tstep(
+    cfl={"velocity": max_velocity, "dx": dx},
+    tdt={"time_scale": time_scale},
+    ndmp={"time_scale": time_scale},
+)
+
 # write the case input files
 c.write()
 
 # # show grid preview
 # c.show_grid(gm.center)
 
-# print statistics,
-# some need variables not stored in input file so are passed thru args
-# it is legal to remove the arg of a stat var and it will be skipped
-# c.stat_tstep() is legal, but all stat prints are in 'N/A'
 c.stat_grid()
-c.stat_tstep(
-    cfl={"velocity": max_velocity, "dx": dx},
-    tdt={"time_scale": time_scale},
-    ndmp={"time_scale": time_scale},
-)
 c.stat_viscosity(
     re={"velocity": velocity, "length": d},
     yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},

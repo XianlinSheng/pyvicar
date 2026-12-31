@@ -53,13 +53,23 @@ for details on their roles and behaviors.
 
 ## What is a 2D case?
 
-ViCar3D architecture is coded in 3D but can solve 2D problems 
-by making z direction containing only 2 cells, 
-but note that 2D is still different from simply choosing a special number of cells in z. 
-In pyvicar, you can forget about the tricky requirements in ViCar3D and provide only the 2D geometries, 
-where a solid is a closed curve in 2D coordinate list, and a membrane is an open one. 
-There will be a dim2=True option in grid model and dz argument to append a geometry. 
-See the functions.
+Use `dim2=True` for flow in the x-y plane. The [2D cylinder](../../examples/01_geometry/02_cylinder_2d.py)
+and other planar examples use `dx = d / 50` and the standard solver settings.
+The mesh extends 10 diameters upstream, 8 downstream and 10 on either side.
+The fine region extends 1.5 diameters from the center in each direction.
+The [moving cylinder](../../examples/02_motion/02_cyl_sine_2d.py) expands
+that region in y to cover its motion.
+
+These examples request a CFL of 0.4 for Common's CN2 scheme and 0.2 for
+the GPU profile's AB2 scheme. Check the measured CFL during startup.
+For the stationary cylinder at Re 200, CFL grew rapidly at `dt = 0.004`
+on GPU. At `dt = 0.002` it stayed below 0.28 for the first 50 steps
+with the same mesh and pressure settings.
+
+The grid has two uniform z cells of width `dx` and [symmetry on both z velocity faces](functions.md#how-do-i-set-the-z-boundaries-in-2d).
+The 2D geometry helpers extrude an x-y curve using those grid layers.
+For custom x and y grids, pass the desired spacing directly to `c.grid_2d(dz)`,
+for example `c.grid_2d(d / 60)`.
 
 
 ## What are the geometry topologies?
@@ -244,6 +254,7 @@ c.set_re(re, velocity=velocity, length=d)  # velocity and length are needed sinc
 c.set_tstep(
     velocity=max_velocity, dx=dx, time_scale=time_scale,
     n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    cfl_max=0.2 if c.input.time_step.advec_scheme == "ab2" else 0.4,
     step_test=False,
 )
 c.set_partition(ranks_per_node=16, max_nodes=1)
@@ -256,10 +267,8 @@ c.job.partition = "partition"
 ```
 `c.set_partition(...)` already enables the job. Replace the account and partition
 with your cluster settings. See [job settings](settings.md#what-job-settings-can-i-configure).
-The last part is writing and logging:
+Check the setup before writing the case.
 ```python
-c.write()
-# c.show_grid(gm.center)
 c.stat_grid()
 c.stat_tstep(
     cfl={"velocity": max_velocity, "dx": dx},
@@ -271,6 +280,8 @@ c.stat_viscosity(
     yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},
 )
 c.stat_partition()
+c.write()
+# c.show_grid(gm.center)
 # c.bash()
 # c.sbatch()
 ```

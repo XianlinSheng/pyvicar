@@ -79,4 +79,4 @@ if callable(append_wing):
 
 Check `src/pyvicar/case/case.py` for built-in methods imported from case setters and the grid previewer. Check selected add-on modules for solver tools under `c.misc` and input settings under `c.input.misc`. Assign symbolic choices directly, inspect `.value` and `.vmap`, use Python integers for counts, and enable optional groups before accessing their children. Case lists and datasets usually start at one. NumPy and PyVista start at zero.
 
-Verify generated files or inspect actual result timesteps, sample counts and finite values. Report the command, working directory, outputs and limitations. Distinguish input generation, solver execution, convergence and scientific adequacy.
+Before writing, [check the estimated CFL](references/run.md#flow-and-time) with `c.stat_tstep(cfl=...)` for the selected advection scheme. Verify generated files or inspect actual result timesteps, sample counts and finite values. Report the command, working directory, outputs and limitations. Distinguish input generation, solver execution, convergence and scientific adequacy.

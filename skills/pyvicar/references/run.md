@@ -28,19 +28,21 @@ c.set_inlet("x1", [inlet_speed, 0., 0.])  # when imposing flow at x1
 c.set_re(re, velocity=reference_speed, length=d)
 c.set_tstep(velocity=max_velocity, dx=dx_min, time_scale=time_scale, n_periods=2,
             nsteps_unit=100, dumps_per_period=10, max_restart_interval=100,
-            cfl_max=0.4, step_test=False)
+            cfl_max=0.2 if c.input.time_step.advec_scheme == "ab2" else 0.4,
+            step_test=False)
 ```
 
 - `set_inlet` sets Dirichlet velocity and initializes the domain. For additional faces use the supported fields directly, e.g. `c.input.bc.y1.bcy1 = "symmetry"`. Pressure settings live in `c.input.pbc`. Inspect `.keys()` and `.vmap`. A symmetry face at y=0 does not move or halve the geometry automatically.
 - In 2D use an x or y inlet. The [2D grid helpers](cases.md#build-the-grid-before-the-surface) set symmetry on both z velocity faces. Both write methods reject conflicting 2D values before changing files.
 - A symmetric start can delay an alternating wake. When testing the onset, compare undisturbed initial flow with a small, documented transverse initial velocity (e.g. `c.input.domain.vinit` after `set_inlet`). Keep the inlet unchanged. Check later independent windows and the opposite perturbation. Treat a triggered wake as a sensitivity test.
 - `set_re` stores inverse viscosity `re/(U*L)`. Use consistent characteristic scales. Keep them separate from the speed bound and smallest spacing used for timestep stability.
+- Before writing, call `c.stat_tstep(cfl={"velocity": max_velocity, "dx": dx_min})` with the final settings. It raises `ValueError` for estimated CFL above 0.2 on AB2 or 0.4 on CN2. Equality passes. Omitting `cfl` skips this check. Reduce the timestep if the limit is exceeded. For a deliberately high-CFL comparison, pass `force_high_cfl=True` to `stat_tstep` to keep the estimate and emit a `RuntimeWarning` without changing the case. Check measured CFL separately in the solver log.
 - Choose positive integers with `nsteps_unit % dumps_per_period == 0`. The helper rounds CFL-limited steps per period up to a multiple of `nsteps_unit`, then sets dt = T / steps per period and rounds `divu_tol/dt` down to one significant digit for `resmax`.
 - Check `n_steps // n_dump == n_periods * dumps_per_period` for a full run. Both `n_dump` and `n_restart` are intervals in steps. The helper sets `n_restart = min(n_dump, max_restart_interval)` with a default cap of 100 steps.
 - `step_test=True` keeps dt and sets `n_steps`, `n_dump` and `n_restart` to 1. It configures one step. `stat_tstep` can still print a hypothetical 100 dumps per T. Check the actual fields before launch.
 - For a fractional duration such as 3.5 periods use an integral step count and verify the time it represents, or configure enough steps and set `c.input.misc.stop_time = 3.5*T` if supported. Common checks absolute simulated time after each step with a tolerance of 1% of dt. Align the target to desired outputs. Never assume a final checkpoint.
 - Apply requested overrides **after** helpers, e.g. `c.input.time_step.n_restart = 50`, `c.input.poisson.itermax = 10000`, `c.input.ad.resmax = 1e-6`. Confirm the requested values on disk. For AB2, pressure preconditioning and stability see [diagnosis](diagnosis.md).
-- The local convention is **at least 2,000 Poisson iterations allowed**, especially for large production grids. Preserve higher budgets such as 3,000 in the 2D examples and 10,000 on common. Check `c.input.poisson.itermax.value` after all overrides. The limit is a maximum. A successful solve can converge much earlier. Preserve an explicitly requested comparison budget and identify any deliberately lower diagnostic cap.
+- The local convention is **at least 2,000 Poisson iterations allowed**, especially for large production grids. Keep higher profile defaults such as 10,000 on Common. Check `c.input.poisson.itermax.value` after all overrides. The limit is a maximum. A successful solve can converge much earlier. Preserve an explicitly requested comparison budget and identify any deliberately lower diagnostic cap.
 - On local common inspect `c.input.misc.formats`. Defaults include `fields="cgns"`, `marker="vtm"`, `report="csv"`. Set `c.input.misc.formats.fields = "vtm"` only if needed and verify the index and pieces. See [dump checks](dumps.md). Verify dump availability before relying on `flow_type="motion_check"`.
 
 For a slot, a translating or oscillating wall or a pressure-driven flow see [channel boundaries](channels.md).

@@ -5,6 +5,7 @@ from shutil import copytree
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+import warnings
 
 import h5py
 import numpy as np
@@ -234,6 +235,46 @@ class CaseConfigurationTests(unittest.TestCase):
             )
         return import_case(prefix)
 
+    def test_cfl_limits_follow_advection_scheme(self):
+        estimate = {"velocity": 2.0, "dx": 0.02}
+        for solver, scheme, limit in (("common", "CN2", 0.4), ("gpu", "AB2", 0.2)):
+            with self.subTest(solver=solver):
+                c = self.example_case(solver)(self.root / f"{solver}_cfl")
+                time_step = c.input.time_step
+                dt = limit * estimate["dx"] / estimate["velocity"]
+                with warnings.catch_warnings(), patch("pyvicar.tools.log.log"):
+                    warnings.simplefilter("error")
+                    for value in (dt / 2, dt):
+                        time_step.dt = value
+                        c.stat_tstep(cfl=estimate)
+                    time_step.dt = np.nextafter(dt, np.inf)
+                    c.stat_tstep()
+                with self.assertRaisesRegex(ValueError, f"{scheme} limit of {limit}"):
+                    c.stat_tstep(cfl=estimate)
+
+                time_step.dt = 2 * dt
+                with patch("pyvicar.tools.log.log") as emit:
+                    with self.assertWarnsRegex(RuntimeWarning, scheme):
+                        c.stat_tstep(cfl=estimate, force_high_cfl=True)
+                self.assertIn("CFL", emit.call_args_list[0].args[0])
+                self.assertEqual(time_step.dt, 2 * dt)
+                with self.assertRaises(ValueError):
+                    c.stat_tstep(cfl=estimate)
+
+    def test_cfl_uses_final_scheme_and_leaves_cn1_unrestricted(self):
+        c = Case(self.root / "scheme")
+        c.input.time_step.dt = 0.003
+        estimate = {"velocity": 2.0, "dx": 0.02}
+        with warnings.catch_warnings(), patch("pyvicar.tools.log.log"):
+            warnings.simplefilter("error")
+            c.stat_tstep(cfl=estimate)
+            c.input.time_step.advec_scheme = 1
+            with self.assertRaisesRegex(ValueError, "AB2"):
+                c.stat_tstep(cfl=estimate)
+            c.input.time_step.advec_scheme = "cn1"
+            c.input.time_step.dt = 0.01
+            c.stat_tstep(cfl=estimate)
+
     def written_z_codes(self, case):
         with StringIO() as stream, patch("pyvicar.file.io.open", return_value=stream):
             case.input.write()
@@ -272,6 +313,31 @@ class CaseConfigurationTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "bcz2='user'"):
                         c.write()
                     self.assertFalse(c.path.exists())
+
+    def test_planar_grid_preserves_fractional_spacing(self):
+        c = Case(self.root / "planar")
+        dz = 0.2 / 60
+        c.grid_2d(dz)
+        self.assertEqual(c.input.domain.zout.value, 2 * dz)
+
+        dx = 1 / 31
+        gm = c.create_grid(dx=dx, dim2=True)
+        _, surface = c.append_cyl_2d(0.5, dx, gm.center)
+        np.testing.assert_array_equal(
+            np.unique(surface.xyz.value.arr[:, 2]), [0, dx, 2 * dx]
+        )
+        with StringIO() as stream, patch("pyvicar.file.io.open", return_value=stream):
+            c.input.write()
+            rows = stream.getvalue().splitlines()
+        index = next(i for i, row in enumerate(rows) if row.startswith("zgrid_unif"))
+        self.assertEqual(float(rows[index + 1].split()[1]), 2 * dx)
+
+        volume = Case(self.root / "volume")
+        volume.create_grid(dx=dx)
+        for axis in ("xgrid", "ygrid"):
+            np.testing.assert_array_equal(
+                getattr(c, axis).nodes.value.arr, getattr(volume, axis).nodes.value.arr
+            )
 
     def test_manual_2d_boundaries_checked_before_writing(self):
         c = Case(self.root / "manual")

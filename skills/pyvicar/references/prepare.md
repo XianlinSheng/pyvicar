@@ -47,7 +47,7 @@ Use this screen on a single closed perimeter without a repeated endpoint. Check 
 
 Fit or identify the leading and trailing edges before choosing a pivot. For a foil with straight reference chord, `q = le + .25*(te-le)`. Convert both the coordinates and q to the same units. For a 200 mm chord in a 2D simulation measured in metres, use `local = (xy_mm-q_mm)*.001`. Measure spacing around the closed curve, including the seam. Resample by cumulative arclength if necessary, preserving important features. Keep the unreduced curve for comparison.
 
-For exactly 60 in-plane cells per chord the shared spacing cannot be passed directly to the two-significant-digit z helper. Here `local_xy` is an ordered, resampled, floating N×2 array in metres centered on the quarter chord. Use a fresh Case, the [common imports](../SKILL.md) and a valid closed outline.
+For 60 cells per chord, use the same spacing for the refined region and the two z cells. Here `local_xy` is an ordered, resampled, floating N×2 array in metres centered on the quarter chord. Use a fresh Case, the [common imports](../SKILL.md) and a valid closed outline.
 
 ```python
 import numpy as np
@@ -58,10 +58,10 @@ dx = chord / 60
 for axis, high, end in (("x", 1.4, 2.6), ("y", 1.25, 2.)):
     c.refine_grid(axis, [.75-dx/4, high-dx/4, end], dx,
                   resample_n="none", lgrow=1.05, rgrow=1.05)
-c.grid_2d(.0033)
+c.grid_2d(dx)
 x, y, z = [np.array(get_grid(c, a), copy=True) for a in "xyz"]
 assert all(np.all(np.diff(a) > 0) for a in (x, y, z))
-np.testing.assert_allclose(z, [0., .0033, .0066])
+np.testing.assert_allclose(z, [0., dx, 2*dx])
 xy = local_xy + pivot
 body, surf = c.append_solid_2d(xy.copy(), cycled=True)
 body.position.centx, body.position.centy = pivot

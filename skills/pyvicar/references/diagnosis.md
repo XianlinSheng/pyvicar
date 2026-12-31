@@ -51,6 +51,8 @@ c.set_tstep(velocity=max_velocity, dx=dx_min, time_scale=time_scale, n_periods=2
 
 Recheck the actual dt, step count, output cadence and pressure tolerance. `set_tstep` recomputes them. Compare to a clean run with one change. Do not resume from a point already contaminated by growing velocity or pressure.
 
+When adapting a Common example to GPU, check the advection scheme before reusing its timestep. In the Re 200 cylinder example with nominal spacing D/50, GPU AB2 at `dt=0.004` crossed CFL 1 on step 11 while maximum divergence stayed below 1e-6 through step 17. Halving only `dt` kept CFL below 0.28 for 50 steps. Check the actual history for each mesh and motion.
+
 Compare a smaller timestep and a corrected peak speed estimate independently. Check for other warnings even at low CFL.
 
 ### Poisson and preconditioning

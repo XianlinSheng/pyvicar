@@ -80,6 +80,7 @@ c.set_re(re, velocity=velocity, length=d)
 c.set_tstep(
     velocity=max_velocity, dx=dx, time_scale=time_scale,
     n_periods=10, nsteps_unit=10, dumps_per_period=10,
+    cfl_max=0.2 if c.input.time_step.advec_scheme == "ab2" else 0.4,
     step_test=False,
 )
 
@@ -88,16 +89,17 @@ c.set_partition(ranks_per_node=16, max_nodes=1)
 c.job.account = "account"
 c.job.partition = "partition"
 
-c.write()
-
-# c.show_grid(gm.center)
-
-c.stat_grid()
 c.stat_tstep(
     cfl={"velocity": max_velocity, "dx": dx},
     tdt={"time_scale": time_scale},
     ndmp={"time_scale": time_scale},
 )
+
+c.write()
+
+# c.show_grid(gm.center)
+
+c.stat_grid()
 c.stat_viscosity(
     re={"velocity": velocity, "length": d},
     yplus={"y": dx, "tau": {"velocity": velocity, "length": d}},

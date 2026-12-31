@@ -38,6 +38,7 @@ def make_case(p):
         n_periods=n_periods,
         nsteps_unit=10,
         dumps_per_period=dumps_per_period,
+        cfl_max=0.2 if c.input.time_step.advec_scheme == "ab2" else 0.4,
         step_test=p.step_test,
     )
 

@@ -182,6 +182,11 @@ register. Add regression tests for confirmed defects.
 
 ### Examples and solver integration
 
+- [ ] Investigate first-step pressure divergence on Common for the Re 200
+  cylinder with `dx = d / 20`, default `doml`, `refl` and `grow`, and symmetric
+  z faces. Reproduced on 2 and 16 ranks. At the same spacing the cylinder
+  example's explicit x/y mesh parameters passed 50 steps on 2 ranks.
+  Isolate domain extent, grid growth and pressure boundary effects.
 - [ ] Match the sphere Reynolds plot label to its projected area πd²/4.
   Check the companion drag plot's reference area and averaging window.
 - [ ] Follow up with Common on invalid field VTM piece names, zero exit
