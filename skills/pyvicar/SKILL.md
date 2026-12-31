@@ -25,6 +25,7 @@ Deliver a runnable Python script when asked for code. Treat a study identifier a
 | Unstable flow, divergence, rasterization, failed or incomplete run | [Diagnosis](references/diagnosis.md) |
 | Articulated wing, Fourier inputs, kinematics and feather outlines | [IB2](references/wing.md) |
 | Compare sensor records, inspect forces, filter signals, synchronize plots | [Reports](references/post.md) and examples 03 |
+| Show results in a browser, including from a headless cluster | [Present selected results](references/post.md#present-selected-results) and the standalone `$web-present` skill |
 | Wake measurements, flow through a gap, streamlines, drip trails or particle paths | [Field measurements](references/fields.md) |
 | CGNS, VTM, slices, Q, compact jobs, keyframes, figures or MPI averages | [Dumps and rendering](references/dumps.md) |
 | Multi-angle movies, synchronized panels, display loops or an orbit | [Camera and composition examples](references/views.md) |

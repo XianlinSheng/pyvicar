@@ -283,3 +283,20 @@ Keep this section full too because they are likely needed.
 but requires X server, consumes resources on large grid, and is not needed everytime you run the script.
 `c.bash` and `c.sbatch` should be activated 
 only after you inspect and make sure no issues are in the case scripts and is ready for simulation.
+
+## How do I show results in a browser on a headless machine?
+
+Use the standalone [web-present skill](../../skills/web-present/SKILL.md) with finished plots,
+movies, logs or an HTML page. From the checkout, choose a new session directory
+and substitute your files and SSH destination.
+
+```sh
+python3 skills/web-present/scripts/present.py show working/review forces.png --ssh user@host
+python3 skills/web-present/scripts/present.py put working/review wake speed.mp4
+```
+
+Run the printed tunnel command on your laptop, then open the private link.
+The movie appears in the same tab. Closing the last tab stops the viewer
+after a grace period. The saved files and any simulation keep their own lifetimes.
+See [remote access](../../skills/web-present/references/remote-access.md) for jump hosts
+and owner-only sockets.

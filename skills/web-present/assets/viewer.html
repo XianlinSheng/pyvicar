@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Present</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <rect width="28" height="28" rx="8" fill="currentColor"/>
+      <path d="M7 19V9h8a5 5 0 0 1 0 10h-3m0-5h4" fill="none" stroke="white" stroke-width="2.3"/>
+    </svg>Web Present</div>
+    <h1 id="title">Connecting…</h1>
+    <div class="tools">
+      <span id="state" hidden></span><span id="revision"></span>
+      <span id="connection" role="status">Connecting</span>
+      <button id="stop" disabled>Stop viewer</button>
+    </div>
+  </header>
+  <p id="notice" hidden></p>
+  <main></main>
+  <noscript>Enable JavaScript for the live viewer.</noscript>
+</body>
+</html>

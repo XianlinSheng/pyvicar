@@ -24,7 +24,7 @@ results, follow the [pyvicar skill](skills/pyvicar/SKILL.md).
 - Keep YAML loading in the configuration layer. Expand references to Python
   dictionaries and lists before applying builders. Preserve field order,
   numeric mappings and solver file formats when refactoring.
-- Maintain both skills in this repository under `skills/`. Keep local trial
+- Maintain the skills in this repository under `skills/`. Keep local trial
   scripts, logs and debugging notes in the ignored `working/` directory.
   Put reproducible regression tests in `tests/`.
 

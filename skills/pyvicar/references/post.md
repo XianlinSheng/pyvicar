@@ -2,6 +2,21 @@
 
 Use the [version guard and Case import](../SKILL.md) first, then follow `examples/03_postprocess/01_draglift.py`. Point a fresh Case at the existing result. Do not call `write()` on it. Work on a copy when output names could collide. For field and marker work see [dumps](dumps.md).
 
+## Present selected results
+
+When the user wants to see results in a browser, use [`$web-present`](../../web-present/SKILL.md) if available. It can show arbitrary arranged HTML, logs and media alongside simulation products. Check units, time coverage and the interpretation first. Choose a private session outside the input case. Follow the skill's handoff guidance for the private link, SSH forwarding and automatic shutdown.
+
+To locate already generated products, use the guarded imports above and a fresh case. Select only names and formats found on disk.
+
+```python
+c = Case(path)
+c.post.read()
+plot = c.post.reports["forces"].formats["png"].path
+movie = c.post.animations["speed"].formats["mp4"].path
+```
+
+Pass the selected paths to `present.py show`. Republish completed outputs with `put` under stable IDs. A single coordinator publishes after all ranks finish writing. Keep solver and viewer lifetimes independent. If the skill or a permitted viewer host is unavailable, deliver the plots, movies or offline page directly.
+
 ## Inventory first
 
 - Use `c = Case(path)` and the reader for the files present, such as `c.draglift.read()`, `c.report.read()`, `c.dump.cgns.read()` or `c.post.read()`. Reserve `c.read()` for complete case folders. Repeated reads on one object can duplicate bodies.

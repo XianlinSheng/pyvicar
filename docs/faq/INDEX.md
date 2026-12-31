@@ -7,6 +7,7 @@ Use this index to find task-focused guidance for writing Python scripts with `py
 - [How do I find the best example to start with?](examples.md#how-do-i-find-the-best-example-to-start-with)
 - [What examples are provided now?](examples.md#what-examples-are-provided-now)
 - [What do I typically change when adapting an example?](examples.md#what-do-i-typically-change-when-adapting-an-example)
+- [How do I show results in a browser on a headless machine?](examples.md#how-do-i-show-results-in-a-browser-on-a-headless-machine)
 
 ## Settings
 

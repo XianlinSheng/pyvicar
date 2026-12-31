@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Present"
+  short_description: "Show live results in a private browser viewer"
+  default_prompt: "Use $web-present to show my results in a browser and keep them updated."
