@@ -32,6 +32,7 @@ c.set_tstep(velocity=max_velocity, dx=dx_min, time_scale=time_scale, n_periods=2
 ```
 
 - `set_inlet` sets Dirichlet velocity and initializes the domain. For additional faces use the supported fields directly, e.g. `c.input.bc.y1.bcy1 = "symmetry"`. Pressure settings live in `c.input.pbc`. Inspect `.keys()` and `.vmap`. A symmetry face at y=0 does not move or halve the geometry automatically.
+- In 2D use an x or y inlet. The [2D grid helpers](cases.md#build-the-grid-before-the-surface) set symmetry on both z velocity faces. Both write methods reject conflicting 2D values before changing files.
 - A symmetric start can delay an alternating wake. When testing the onset, compare undisturbed initial flow with a small, documented transverse initial velocity (e.g. `c.input.domain.vinit` after `set_inlet`). Keep the inlet unchanged. Check later independent windows and the opposite perturbation. Treat a triggered wake as a sensitivity test.
 - `set_re` stores inverse viscosity `re/(U*L)`. Use consistent characteristic scales. Keep them separate from the speed bound and smallest spacing used for timestep stability.
 - Choose positive integers with `nsteps_unit % dumps_per_period == 0`. The helper rounds CFL-limited steps per period up to a multiple of `nsteps_unit`, then sets dt = T / steps per period and rounds `divu_tol/dt` down to one significant digit for `resmax`.

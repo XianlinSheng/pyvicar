@@ -33,6 +33,20 @@ Body helpers are usually sufficient for typical cases and avoid manual edits to 
 
 Choose parameters from the user's case and the nearest example; the helper call signatures and appropriate geometry differ by dimension and object type.
 
+## How do I set the z boundaries in 2D?
+
+Use `c.grid_2d(dz)` after configuring x and y, or use `c.create_grid(..., dim2=True)` or `c.apply_grid_model(...)` with a 2D model. Each call sets both z velocity faces to symmetry (4), replacing any earlier velocity BC types on those faces. This keeps the solver from counting the two spanwise faces as outlets. The z pressure defaults stay Neumann (2). Use an x or y face for `c.set_inlet()`.
+
+Direct assignments change only the named fields. If you configure the grid manually, include these settings alongside the grid dimensions and spacing.
+
+```python
+c.input.domain.n_dim = 2
+c.input.bc.z1.bcz1 = "symmetry"
+c.input.bc.z2.bcz2 = "symmetry"
+```
+
+Both `c.write()` and `c.input.write()` check the final values before writing. Correct any reported conflicts, including overrides made after grid setup. Changing `n_dim` back to 3 directly also leaves the boundary settings in place.
+
 ## How do I write a case and leave job submission to the user?
 
 Call `c.write()` after configuring the case. It creates the case directory structure and writes solver input, grid, body, and enabled job files. Keep SLURM settings in the script when needed; do not remove them just because execution is disabled.

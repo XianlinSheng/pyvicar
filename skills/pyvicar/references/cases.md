@@ -41,6 +41,7 @@ dx_min = min(float(w.min()) for w in widths)
 - For direct axis control use `c.refine_grid("x", [start, end, xout], dx, lgrow=1.2, rgrow=1.1)` or `c.uniform_grid_n("x", length, int(ncells) + 1)`. The latter takes the **node** count. In this build `uniform_grid_dx` with float arguments can pass a float count and raise TypeError. Only nonuniform axes require separate grid files.
 - For `refine_grid` give each nonempty stretched band and the central uniform segment at least three intervals for the slope stencil. At a wall, take the fine region all the way to the boundary instead of leaving a one-cell stretched strip. Inspect actual widths afterwards.
 - For 2D use `dim2=True` with x/y parameters or set x/y manually and call `c.grid_2d(dz)`. The z axis is uniform, `nz=3`, `zout=2*dz`. Use positive dz with at most two significant digits, e.g. .025. The model uses dx for dz. Review the examples' `divu_tol=1e-4`, `c.input.hybridization.upwind_weight = 0.1` and `c.input.poisson.itermax = 3000` together.
+- The 2D grid helpers reset both z velocity faces to symmetry. Direct assignments change only the named field. If setting `c.input.domain.n_dim = 2` manually, also set `c.input.bc.z1.bcz1 = c.input.bc.z2.bcz2 = "symmetry"`. Keep these values through the final write. Leave z pressure at its Neumann defaults.
 - For independent in-plane spacing and dz, use [the foil example](prepare.md). Preview using copied axes and points. `show_grid` can modify surface connectivity in place.
 
 ## Add one or more bodies

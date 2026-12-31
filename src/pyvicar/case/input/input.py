@@ -39,7 +39,25 @@ class Input(ConfiguredGroup, Writable):
         self._path = path
         super().__init__(lazy_open(path, "w"), definition=definition)
 
+    def _validate_2d_bc(self):
+        if self.domain.n_dim != 2:
+            return
+
+        # Neumann z faces would count as outlets in the solver's mass correction.
+        conflicts = [
+            f"{field.key}={field.rmap.get(field.value, field.value)!r}"
+            for field in (self.bc.z1.bcz1, self.bc.z2.bcz2)
+            if field != "symmetry"
+        ]
+        if conflicts:
+            raise ValueError(
+                "2D cases require symmetry on both z velocity faces. "
+                f"Got {', '.join(conflicts)}. "
+                "Set c.input.bc.z1.bcz1 and c.input.bc.z2.bcz2 to 'symmetry'."
+            )
+
     def write(self):
+        self._validate_2d_bc()
         f = self._f
 
         write_banner(f, "Parallel Configuration (parallel)")

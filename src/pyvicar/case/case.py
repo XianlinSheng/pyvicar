@@ -126,6 +126,7 @@ class Case(ConfiguredGroup, Writable, Readable):
             (self.path / name).mkdir(exist_ok=True)
 
     def write(self):
+        self.input._validate_2d_bc()
         self.mkdir_all()
         self.input.write()
         self.probe.write()

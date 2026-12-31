@@ -36,6 +36,7 @@ gm = GridModel.create(
 # note: 2d up-down is y direction
 gm.refl[1, :] += amplitude / d
 
+# Applying the 2D model sets both z velocity faces to symmetry.
 c.apply_grid_model(gm, dx=dx)
 
 body, surf = c.append_cyl_2d(d / 2, dx, gm.center - [0, amplitude])

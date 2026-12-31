@@ -223,18 +223,101 @@ class CaseConfigurationTests(unittest.TestCase):
         self.assertEqual(schedule.n_omega.value, params.n_omega)
         np.testing.assert_array_equal(schedule.omegas.value.arr, params.omegas)
 
-    def test_ib2_surface_and_grid_counts(self):
+    def example_case(self, solver):
         examples = Path(__file__).resolve().parents[1] / "examples/05_addons"
+        prefix, folder = self.install(solver)
+        for layer in ("shared", solver):
+            copytree(
+                examples / layer / "pyvicar_addons/case",
+                folder,
+                dirs_exist_ok=True,
+            )
+        return import_case(prefix)
+
+    def written_z_codes(self, case):
+        with StringIO() as stream, patch("pyvicar.file.io.open", return_value=stream):
+            case.input.write()
+            rows = stream.getvalue().splitlines()
+        return {
+            line.split("[")[0]: int(rows[i + 1].split()[0])
+            for i, line in enumerate(rows)
+            if line.startswith(("bcz", "pbcz"))
+        }
+
+    def test_grid_2d_sets_velocity_symmetry(self):
+        for solver in ("builtin", "common", "gpu"):
+            with self.subTest(solver=solver):
+                cls = Case if solver == "builtin" else self.example_case(solver)
+                c = cls(self.root / f"{solver}_planar")
+                c.set_inlet("x1", [1, 0, 0])
+                c.input.bc.y2.bcy2 = "symmetry"
+                c.input.bc.z1.bcz1 = "dirichlet"
+                c.grid_2d(0.01)
+                self.assertEqual(c.input.bc.z1.bcz1, "symmetry")
+                self.assertEqual(c.input.bc.z2.bcz2, "symmetry")
+                self.assertEqual(c.input.bc.x1.bcx1, "dirichlet")
+                self.assertEqual(c.input.bc.y2.bcy2, "symmetry")
+
+                self.assertEqual(
+                    self.written_z_codes(c),
+                    {"bcz1": 4, "bcz2": 4, "pbcz1": 2, "pbcz2": 2},
+                )
+
+                other = cls(self.root / f"{solver}_3d")
+                self.assertEqual(other.input.domain.n_dim, 3)
+                self.assertEqual(other.input.bc.z1.bcz1, "neumann")
+                self.assertEqual(other.input.bc.z2.bcz2, "neumann")
+                if solver != "builtin":
+                    c.input.bc.z2.bcz2 = "user"
+                    with self.assertRaisesRegex(ValueError, "bcz2='user'"):
+                        c.write()
+                    self.assertFalse(c.path.exists())
+
+    def test_manual_2d_boundaries_checked_before_writing(self):
+        c = Case(self.root / "manual")
+        c.input.domain.nz = 3
+        c.input.domain.zout = 0.03
+        c.input.domain.n_dim = 2
+        with self.assertRaisesRegex(ValueError, "bcz1='neumann', bcz2='neumann'"):
+            c.write()
+        self.assertFalse(c.path.exists())
+
+        c.path.mkdir()
+        path = c.path / "input.dat"
+        path.write_text("original")
+        c.input.bc.z2.bcz2 = 4
+        for write in (c.write, c.input.write):
+            with self.assertRaisesRegex(ValueError, "bcz1='neumann'"):
+                write()
+            self.assertEqual(list(c.path.iterdir()), [path])
+            self.assertEqual(path.read_text(), "original")
+
+        c.input.bc.z1.bcz1 = "symmetry"
+        c.input.pbc.z2.pbcz2 = "dirichlet"
+        self.assertEqual(
+            self.written_z_codes(c),
+            {"bcz1": 4, "bcz2": 4, "pbcz1": 2, "pbcz2": 1},
+        )
+        self.assertEqual(c.input.domain.zout, 0.03)
+
+    def test_final_boundary_overrides(self):
+        c = Case(self.root / "overrides")
+        c.create_grid(dim2=True, dx=0.05)
+        c.set_inlet("z1", [0, 0, 1])
+        c.input.bc.z2.bcz2.value = 2
+        with self.assertRaisesRegex(ValueError, "bcz1='dirichlet', bcz2='neumann'"):
+            c.write()
+        self.assertFalse(c.path.exists())
+        c.input.domain.n_dim = 3
+        self.assertEqual(
+            self.written_z_codes(c),
+            {"bcz1": 1, "bcz2": 2, "pbcz1": 2, "pbcz2": 2},
+        )
+
+    def test_ib2_surface_and_grid_counts(self):
         for solver in ("common", "gpu"):
             with self.subTest(solver=solver):
-                prefix, folder = self.install(solver)
-                for layer in ("shared", solver):
-                    copytree(
-                        examples / layer / "pyvicar_addons/case",
-                        folder,
-                        dirs_exist_ok=True,
-                    )
-                case = import_case(prefix)(self.root / f"{solver}_wings")
+                case = self.example_case(solver)(self.root / f"{solver}_wings")
                 for n_u, n_v in ((5, 3), (7, 4)):
                     body, _, wing = case.misc.append_ib2_membrane(
                         "wing", n_uv=(n_u, n_v), xyz0=(0, 0, 0)

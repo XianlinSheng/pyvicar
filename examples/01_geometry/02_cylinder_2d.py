@@ -26,8 +26,8 @@ gm = c.create_grid(
     refl=1.5,
     grow=[[1.05, 1.02], 1.03],
 )
-# 2D case is still using a 3d grid, but only 3 nodes (2 segments) in z direction
-# 2D behaves differently from 3D, use the above mesh
+# dim2=True sets three z nodes and symmetry on both z velocity faces.
+# The z pressure conditions keep their Neumann defaults.
 
 # the list-list notation means
 # [[x-, x+], [y-, y+], [z-, z+]], can be broadcasted

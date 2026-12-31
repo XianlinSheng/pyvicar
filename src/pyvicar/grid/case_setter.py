@@ -70,11 +70,14 @@ def uniform_grid_dx(case, dir, l, dx):
 
 
 def grid_2d(case, dz):
+    """Set the planar grid and reset both z velocity faces to symmetry."""
     dz = clean_number(dz, sig_digits=2)
     case.input.domain.n_dim = 2
     case.input.domain.zgrid_unif = "uniform"
     case.input.domain.nz = 3
     case.input.domain.zout = dz * 2
+    case.input.bc.z1.bcz1 = "symmetry"
+    case.input.bc.z2.bcz2 = "symmetry"
 
 
 def apply_grid_model(c, gm, dx):
